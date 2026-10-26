@@ -7,7 +7,7 @@ set -euo pipefail
 FILE="docs/roadmap.md"
 APPLY="${1:-}"
 REPO="fefelbrn/Data_Engineering_toes_ugo_feliz_nicolas_come_thomas"
-OWNER="@me"
+OWNER="${REPO%%/*}"  # "@me" is refused by `gh project link`
 TITLE="Albert's Marketplace platform"
 
 run() { if [[ "$APPLY" == "--apply" ]]; then "$@"; else echo "[dry-run] $*"; fi; }
@@ -16,19 +16,27 @@ trim() { sed -E 's/^ +| +$//g'; }
 # Rows of a markdown table under a given "## Section" heading, header and separator skipped.
 rows() { awk -v s="## $1" '$0==s{on=1;next} /^## /{on=0} on && /^\|/ && !/^\|---/' "$FILE" | tail -n +2; }
 
+# Everything below skips what already exists, so a failed run can be started again.
+
 # 1. Milestones
+MILESTONES=$(gh api "repos/$REPO/milestones?state=all&per_page=100" -q '.[].title')
 while IFS='|' read -r _ name due _; do
   name=$(trim <<<"$name"); due=$(trim <<<"$due")
+  grep -qxF "$name" <<<"$MILESTONES" && continue
   run gh api "repos/$REPO/milestones" -f title="$name" -f due_on="${due}T23:59:59Z" --silent
 done < <(rows Milestones)
 
 # 2. The project, its date fields, and its link to the repo
 if [[ "$APPLY" == "--apply" ]]; then
-  NUM=$(gh project create --owner "$OWNER" --title "$TITLE" --format json -q .number)
+  NUM=$(gh project list --owner "$OWNER" --format json -q ".projects[] | select(.title==\"$TITLE\") | .number" | head -1)
+  [[ -z "$NUM" ]] && NUM=$(gh project create --owner "$OWNER" --title "$TITLE" --format json -q .number)
   PID=$(gh project view "$NUM" --owner "$OWNER" --format json -q .id)
-  gh project field-create "$NUM" --owner "$OWNER" --name "Start date" --data-type DATE >/dev/null
-  gh project field-create "$NUM" --owner "$OWNER" --name "Target date" --data-type DATE >/dev/null
-  gh project link "$NUM" --owner "$OWNER" --repo "$REPO"
+  FIELDS=$(gh project field-list "$NUM" --owner "$OWNER" --format json)
+  for f in "Start date" "Target date"; do
+    jq -e --arg n "$f" '.fields[] | select(.name==$n)' <<<"$FIELDS" >/dev/null \
+      || gh project field-create "$NUM" --owner "$OWNER" --name "$f" --data-type DATE >/dev/null
+  done
+  gh project link "$NUM" --owner "$OWNER" --repo "$REPO" >/dev/null || echo "warn: link failed (already linked?)"
   FIELDS=$(gh project field-list "$NUM" --owner "$OWNER" --format json)
   fid() { jq -r --arg n "$1" '.fields[] | select(.name==$n) | .id' <<<"$FIELDS"; }
   oid() { jq -r --arg o "$1" '.fields[] | select(.name=="Status") | .options[] | select(.name==$o) | .id' <<<"$FIELDS"; }
@@ -38,10 +46,12 @@ else
 fi
 
 # 3. One issue per row, added to the project with its dates and status
+ISSUES=$(gh issue list -R "$REPO" --state all --limit 500 --json title -q '.[].title')
 while IFS='|' read -r _ n task ms who start target status _; do
   task=$(trim <<<"$task"); ms=$(trim <<<"$ms"); who=$(trim <<<"$who")
   start=$(trim <<<"$start"); target=$(trim <<<"$target"); status=$(trim <<<"$status")
   body="Planned from $start to $target. Close it from the PR that does it: \`Closes #<this number>\`."
+  grep -qxF "$task" <<<"$ISSUES" && { echo "skip (exists)  $task"; continue; }
 
   if [[ "$APPLY" != "--apply" ]]; then
     echo "[dry-run] issue \"$task\" | $ms | ${who} | $start → $target | $status"; continue
