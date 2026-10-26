@@ -1,103 +1,180 @@
 # Progress
 
-Where each project step stands, checked against its "Done when" list. Updated at the end of every work session. The plan with dates and owners is in [roadmap.md](roadmap.md) and the GitHub Project.
+Where each project step stands, issue by issue. Updated at the end of every work session. Dates and owners are in [roadmap.md](roadmap.md) and the GitHub Project.
 
-Last update: 2026-10-26.
+Last update: 2026-10-26. IDs are step.number; the GitHub number follows in brackets. Status: ✅ done · 🟡 in progress · ⬜ not started.
 
-| Step | Status |
-|---|---|
-| 1 · Start the platform | Not done: the documents are written; invitations, mail, reviewed PR and commits missing |
-| 2 · Bronze layer | Not done: every deliverable exists and was checked; reviewed PR and commits missing |
-| 3 · Ingestion | Not started |
-| 4 · Warehouse | Started: tables exist in BigQuery, nothing documented, external tables read a personal bucket |
-| 5 · dbt and the medallion | Not started |
-| 6 · Packaged jobs | Not started |
-| 7 · Orchestration | Not started |
-| 8 · Infrastructure as code | Not started |
-| 9 · FinOps | Not started |
-| 10 · Security and governance | Not started |
-| 11 · Ready to defend | Not started |
-
-Two rules apply to every step and are tracked here, not as deliverables: the work reaches `main` through a pull request reviewed by another member, and every member pushes at least one commit.
+Two rules apply to every step and are not issues of their own: the work reaches `main` through a pull request reviewed by another member, and every member pushes at least one commit. Today no pull request has been merged and only fefelbrn has committed, so no step is complete yet.
 
 ## Step 1 · Start the platform
 
-**Status: not done.**
+| Issue | Status |
+|---|---|
+| 1.1 Step 1 docs: team, data flows, ADR-0001, architecture, star schema (#38) | ✅ |
+| 1.2 Repo private, every member and the teacher accepted, mail sent (#39) | 🟡 |
+| 1.3 First reviewed PR, one commit per member (#40) | ⬜ |
 
-Done:
+**1.1 ✅** Written on 2026-10-20 and 21 in the first group repo, moved here on 2026-10-26 because that repo was public, had issues disabled and we had no admin rights on it.
 
-- **Team table** in `README.md`: names and GitHub handles (Côme's handle still missing, on purpose: it is his first commit).
-- **Data flows** in `docs/data-flows.md`: one row per flow (source, data, consumer, frequency, format), and the three questions answered under the matrix.
-- **ADR-0001** in `docs/adr/0001-target-architecture.md`: two-tier platform (raw files in Cloud Storage, modelled layers in BigQuery), the four options, six criteria scored, consequences.
-- **Architecture** in `docs/architecture.md`: context, Mermaid diagram, bronze/silver/gold table with what each layer guarantees.
-- **Star schema sketch** in `docs/model/star-daily-demand.md`: grain "one row per product, per country, per day", dimensions, facts.
-- **Repository**: private, owned by fefelbrn, named `de-M2-toes`.
+- `README.md`: team table with names and GitHub handles.
+- `docs/data-flows.md`: one row per flow (source, data, consumer, frequency, format), and the three questions answered under the matrix.
+- `docs/adr/0001-target-architecture.md`: two-tier platform (raw files in Cloud Storage, modelled layers in BigQuery), the four options, six criteria scored, consequences.
+- `docs/architecture.md`: context, Mermaid diagram, bronze/silver/gold table with what each layer guarantees.
+- `docs/model/star-daily-demand.md`: grain "one row per product, per country, per day", dimensions, facts.
 
-These were written on 2026-10-20 and 21 in the first group repo, then moved here on 2026-10-26 because that repo was public, had issues disabled and we had no admin rights on it.
-
-To do:
+**1.2 🟡** The repo is private, owned by fefelbrn, named `de-M2-toes`. Thomas and Ugo have accepted.
 
 - [ ] Rename to `de-m2-toes`: the brief asks for lower case. Before the mail, never after.
-- [ ] Invitations accepted by Nicolas, Côme and the teacher (Charlestng). Thomas and Ugo have accepted. Invitations expire after seven days.
+- [ ] Nicolas, Côme and the teacher (Charlestng) accept their invitation (expires after seven days).
 - [ ] Mail to charlestanguypro@gmail.com, subject `MSA-DAT09-02 | L01-REPO | <cohort> | <group>`, with the repo address and the five names.
+
+**1.3 ⬜**
+
 - [ ] Côme adds his handle to the README through a pull request, reviewed and merged by another member.
-- [ ] Every member has pushed at least one commit: today only fefelbrn has.
+- [ ] Thomas, Ugo and Nicolas each push one commit.
 
 ## Step 2 · Bronze layer
 
-**Status: not done.** All six deliverables exist; only the two group rules are missing.
+| Issue | Status |
+|---|---|
+| 2.1 Bronze as partitioned Parquet in the group bucket, unmodified (#41) | ✅ |
+| 2.2 ADR-0002, data dictionary v1, costs, diagram with the bucket (#42) | ✅ |
+| 2.3 infra/lifecycle.json and infra/iam.md checked against the bucket (#43) | ✅ |
 
-Done:
+**2.1 ✅** `gs://data-engineering-i2-toes-futcn`, europe-west1: 25 tables, one zstd Parquet file each under `bronze/<table>/ingest_date=2026-10-20/`, 51.56 MiB. Written by `ingestion/batch/export_to_bronze.py`, which keeps every value as the string the export wrote. `customer` and `payment_details` are left out because they hold passwords and card numbers. Counted again on 2026-10-26.
 
-- **Bronze** in `gs://data-engineering-i2-toes-futcn`, europe-west1: 25 tables, one zstd Parquet file each under `bronze/<table>/ingest_date=2026-10-20/`, 51.56 MiB. Written by `ingestion/batch/export_to_bronze.py`, which keeps every value as the string the export wrote. `customer` and `payment_details` are left out because they hold passwords and card numbers (ADR-0002).
-- **ADR-0002** in `docs/adr/0002-bronze-layout.md`: partition key, format and codec, argued from our exercise 1 measurements.
-- **Data dictionary v1** in `docs/data-dictionary.md`: every column with type, meaning and personal-data flag.
-- **Lifecycle and access** in `infra/lifecycle.json` and `infra/iam.md`: Nearline at 30 days, Coldline at 90, Archive at 365; the six default bindings and why they are too wide.
-- **Costs** in `docs/costs.md`: monthly cost from published prices, with the date they were read.
-- **Diagram** in `docs/architecture.md` shows the bucket, its region, its layout and who can read it.
-- **Checked on 2026-10-26** with `gcloud storage buckets describe` and `get-iam-policy`: the bucket matches both files.
+**2.2 ✅** Written on 2026-10-21.
 
-To do:
+- `docs/adr/0002-bronze-layout.md`: partition key, format and codec, argued from our exercise 1 measurements.
+- `docs/data-dictionary.md`: every column with type, meaning and personal-data flag.
+- `docs/costs.md`: monthly cost from published prices, with the date they were read.
+- `docs/architecture.md`: the diagram shows the bucket, its region, its layout and who can read it.
 
-- [ ] Pull request `dev` → `main`, reviewed by another member (closes #41 and #43).
-- [ ] Every member has pushed at least one commit.
+**2.3 ✅** On 2026-10-26, `gcloud storage buckets describe` and `get-iam-policy` showed the same lifecycle rules as `infra/lifecycle.json` (Nearline 30 days, Coldline 90, Archive 365) and the same six bindings as `infra/iam.md`. The check is dated in `infra/iam.md`.
+
+Still to do for the step: the pull request `dev` → `main` closing 2.1 and 2.3 (#41, #43), reviewed by another member.
 
 ## Step 3 · Ingestion
 
-**Status: not started** in the group platform. The exercises were done in personal resources (`gs://data-engineering-i2-feliz`), which do not count.
+The exercises were done in personal resources (`gs://data-engineering-i2-feliz`), which do not count for the group.
 
-To do:
+| Issue | Status |
+|---|---|
+| 3.1 Connector PostgreSQL → bronze, seven streams, secret columns deselected (#44) | ⬜ |
+| 3.2 ingestion/extract_<table>.py: incremental, retries, credentials from env (#45) | ⬜ |
+| 3.3 Clickstream consumer, JSON schema enforced, dead letter queue tested (#46) | ⬜ |
+| 3.4 Failure modes, ADR-0003, dictionary and diagram updated (#47) | ⬜ |
 
-- [ ] Connector PostgreSQL → bronze: the seven streams (orders, order_items, review, product_reviews, product, customer_shipping, shipping_details), `pwd`, `card_no` and `cvv` deselected, evidence in `ingestion/`.
-- [ ] `ingestion/extract_<table>.py`: incremental with a cursor that survives a restart, credentials from the environment, retries with a growing delay.
-- [ ] `ingestion/consume_clickstream.py` writing partitioned Parquet into the group bucket, delivery guarantee in the docstring.
-- [ ] `ingestion/clickstream.schema.json`, enforced by the consumer.
-- [ ] Dead letter queue in `bronze/_dlq/`, tested with a broken event.
-- [ ] `docs/ingestion-failure-modes.md`, with where credentials live and how to revoke keys.
-- [ ] `docs/adr/0003-ingestion-modes.md`.
-- [ ] Data dictionary extended to the clickstream and the connector's extra columns.
+**3.1 ⬜**
+
+- [ ] Connection from the company PostgreSQL to the group bucket, incremental with a chosen cursor (or CDC).
+- [ ] Streams: orders, order_items, review, product_reviews, product, customer_shipping, shipping_details.
+- [ ] `pwd`, `card_no` and `cvv` deselected in the connection.
+- [ ] Evidence in `ingestion/`: exported configuration or screenshot.
+
+**3.2 ⬜**
+
+- [ ] `ingestion/extract_<table>.py`, plain SQL through a driver.
+- [ ] Incremental, with a cursor that survives a restart.
+- [ ] Credentials from the environment.
+- [ ] Retries with a growing delay, then gives up.
+
+**3.3 ⬜**
+
+- [ ] `ingestion/consume_clickstream.py` writing partitioned Parquet into the group bucket, partition timestamp chosen and explained.
+- [ ] Delivery guarantee in the docstring, matching the code.
+- [ ] `ingestion/clickstream.schema.json`, enforced per `schema_version`.
+- [ ] Rejected events in `bronze/_dlq/` with row, reason and time; tested with a broken event, the pipeline kept running.
+
+**3.4 ⬜**
+
+- [ ] `docs/ingestion-failure-modes.md`: the eight failures, at least one honest "not handled", where credentials live, how to revoke keys.
+- [ ] `docs/adr/0003-ingestion-modes.md`, from our measurements.
+- [ ] Data dictionary: clickstream fields (`buyer_id`, `session_id` answered) and the connector's extra columns.
 - [ ] Diagram: three arrows into bronze.
-
-Needed to start: how we reach the course PostgreSQL, and the Kafka bootstrap servers and topic.
 
 ## Step 4 · Warehouse
 
-**Status: started.** BigQuery has the work, the repository has none of it.
+BigQuery dataset `toes_ugo_feliz_thomas_warehouse` (europe-west1) already holds tables built during the exercises; the repository holds none of it.
 
-Done, in dataset `toes_ugo_feliz_thomas_warehouse` (europe-west1):
+| Issue | Status |
+|---|---|
+| 4.1 Native tables, partitioning and clustering with before/after numbers (#48) | 🟡 |
+| 4.2 Daily-demand materialised view, three costed queries, cap seen to trip (#49) | 🟡 |
+| 4.3 ADR-0004 warehouse pricing and the slow-query runbook (#50) | ⬜ |
 
-- Native tables: `orders`, `order_items`, `product`, `review`, `product_reviews`, `customer_shipping`, `shipping_details`.
-- Tuned variants: `orders_p`, `order_items_p` and `order_items_pd` (partitioned), `order_items_pc` and `product_c` (clustered).
-- Materialised views `mv_daily_demand` and `mv_weekly_demand`.
+**4.1 🟡** Done in BigQuery: native `orders`, `order_items`, `product`, `review`, `product_reviews`, `customer_shipping`, `shipping_details`; partitioned `orders_p`, `order_items_p`, `order_items_pd`; clustered `order_items_pc`, `product_c`.
 
-To do:
+- [ ] Point the eight `ext_*` tables at the group bucket: today they read `gs://data-engineering-i2-feliz`.
+- [ ] DDL in `warehouse/`.
+- [ ] `docs/warehouse-tuning.md`: what is loaded and what stays external, before/after bytes processed with cache off.
 
-- [ ] Point the eight `ext_*` tables at the group bucket: today they read `gs://data-engineering-i2-feliz` (for example `ext_orders` reads `fallback/orders.csv`).
-- [ ] `warehouse/`: the DDL and the materialised view as SQL files.
-- [ ] `docs/warehouse-tuning.md`: tables loaded and left external, before/after bytes processed with cache off, collapse ratio, three costed queries, `maximum_bytes_billed` and its error message.
-- [ ] `docs/adr/0004-warehouse-pricing.md`.
+**4.2 🟡** Done in BigQuery: `mv_daily_demand`, `mv_weekly_demand`.
+
+- [ ] View SQL in `warehouse/`, collapse ratio in `docs/warehouse-tuning.md`.
+- [ ] Three analytical queries with bytes processed and cost.
+- [ ] `maximum_bytes_billed` set, where and why, with the error it produces.
+
+**4.3 ⬜**
+
+- [ ] `docs/adr/0004-warehouse-pricing.md`: workload in numbers, crossover arithmetic, what would change our mind.
 - [ ] `docs/runbooks/slow-query.md`.
 
-## Steps 5 to 11
+## Step 5 · dbt and the medallion
 
-**Status: not started.** The list of deliverables for each is in [roadmap.md](roadmap.md).
+| Issue | Status |
+|---|---|
+| 5.1 transform/: sources with freshness, one staging model per source (#51) | ⬜ |
+| 5.2 Gold star schema, grain tests, fan-out handled (#52) | ⬜ |
+| 5.3 Acceptance criteria as tests, lineage graph (#53) | ⬜ |
+| 5.4 ADR-0005 materialisations (#54) | ⬜ |
+
+## Step 6 · Packaged jobs
+
+| Issue | Status |
+|---|---|
+| 6.1 Dockerfiles and .dockerignore, images pushed with a real tag (#55) | ⬜ |
+| 6.2 docs/reproduce.md with matching digests, README install notes (#56) | ⬜ |
+| 6.3 ADR-0006 image tags and retention, a deletion actually run (#57) | ⬜ |
+
+## Step 7 · Orchestration
+
+| Issue | Status |
+|---|---|
+| 7.1 Airflow DAG end to end, retries, failure alert to a named person (#58) | ⬜ |
+| 7.2 Idempotency per writing task and ADR-0007 (#59) | ⬜ |
+| 7.3 Quality gate fired with a poison row, back-fill with a prediction (#60) | ⬜ |
+| 7.4 docs/runbooks/failed-run.md (#61) | ⬜ |
+
+## Step 8 · Infrastructure as code
+
+| Issue | Status |
+|---|---|
+| 8.1 Terraform: bucket, datasets, service account imported; remote state; provider pinned (#62) | ⬜ |
+| 8.2 CI: terraform fmt and validate on every PR (#63) | ⬜ |
+| 8.3 Drift caught, docs/infra.md, ADR-0008 remote state (#64) | ⬜ |
+
+## Step 9 · FinOps
+
+| Issue | Status |
+|---|---|
+| 9.1 Labels through Terraform, convention in docs/costs.md (#65) | ⬜ |
+| 9.2 Budget alert, largest cost, one measured optimisation (#66) | ⬜ |
+| 9.3 Cost ledger and ADR-0009 cost attribution (#67) | ⬜ |
+
+## Step 10 · Security and governance
+
+| Issue | Status |
+|---|---|
+| 10.1 docs/governance.md: classification policy and access matrix (#68) | ⬜ |
+| 10.2 Audit log, two columns tagged and refused, one grant narrowed (#69) | ⬜ |
+| 10.3 docs/runbooks/erasure.md, run once (#70) | ⬜ |
+| 10.4 ADR-0010 data classification (#71) | ⬜ |
+
+## Step 11 · Ready to defend
+
+| Issue | Status |
+|---|---|
+| 11.1 Each member claims two ADRs, cross-questioning rehearsal (#72) | ⬜ |
+| 11.2 Video, 5–8 min, pipeline running, everyone speaks, linked from README (#73) | ⬜ |
+| 11.3 Pitch rehearsed against a clock, diagram matches what we built (#74) | ⬜ |
