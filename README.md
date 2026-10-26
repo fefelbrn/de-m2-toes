@@ -45,11 +45,13 @@ docs/
   data-dictionary.md  bronze tables and columns
   costs.md            cost ledger
   roadmap.md          source of the GitHub Project (milestones, issues, dates)
-  adr/                architecture decision records
+  adr/                architecture decision records, 0001 to 0010
   model/              dimensional model sketches
-ingestion/            pipelines into bronze (batch, clickstream, CDC)
-dbt/                  silver and gold models, tests
-orchestration/        Airflow DAG
-infra/                Terraform, IAM, bucket lifecycle
+  runbooks/           what to do when it breaks
+ingestion/            pipelines into bronze (connector, extractor, clickstream consumer)
+warehouse/            BigQuery DDL and the daily-demand materialised view
+transform/            dbt project: staging (silver), marts (gold), tests
+orchestration/dags/   Airflow DAG
+infra/                IAM, bucket lifecycle; infra/terraform/ from step 8
 scripts/              repo tooling (push_roadmap.sh: roadmap.md to GitHub Project)
 ```

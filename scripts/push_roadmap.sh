@@ -9,6 +9,7 @@ APPLY="${1:-}"
 REPO="fefelbrn/Data_Engineering_toes_ugo_feliz_nicolas_come_thomas"
 OWNER="${REPO%%/*}"  # "@me" is refused by `gh project link`
 TITLE="Albert's Marketplace platform"
+ALWAYS="fefelbrn"  # assigned to every issue, on top of the Who column
 
 run() { if [[ "$APPLY" == "--apply" ]]; then "$@"; else echo "[dry-run] $*"; fi; }
 trim() { sed -E 's/^ +| +$//g'; }
@@ -58,7 +59,11 @@ while IFS='|' read -r _ n task ms who start target status _; do
   fi
 
   URL=$(gh issue create -R "$REPO" --title "$task" --milestone "$ms" --body "$body")
-  [[ "$who" != "?" ]] && { gh issue edit "$URL" --add-assignee "$who" >/dev/null || echo "warn: could not assign $who on $URL"; }
+  # One call per person, so a pending invitation does not block the others.
+  for h in ${ALWAYS} ${who//,/ }; do
+    [[ "$h" == "?" ]] && continue
+    gh issue edit "$URL" --add-assignee "$h" >/dev/null || echo "warn: could not assign $h on $URL"
+  done
   [[ "$status" == "Done" ]] && gh issue close "$URL" >/dev/null
 
   ITEM=$(gh project item-add "$NUM" --owner "$OWNER" --url "$URL" --format json -q .id)
