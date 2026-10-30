@@ -26,7 +26,9 @@ flowchart LR
   end
 
   subgraph gcs["Cloud Storage: gs://data-engineering-i2-toes-futcn, europe-west1"]
-    bronze[("Bronze: 25 tables<br/>bronze/TABLE/ingest_date=YYYY-MM-DD/<br/>Parquet, zstd, all strings<br/>Nearline at 30 d, Coldline 90 d, Archive 365 d")]
+    bronze[("Bronze, Parquet zstd<br/>bronze/TABLE/ingest_date=…: step 2 export<br/>bronze/postgres/TABLE/ingest_date=…: Airbyte<br/>bronze/extract/orders/ingest_date=…: extractor<br/>bronze/clickstream/emitted_date=…: consumer<br/>Nearline at 30 d, Coldline 90 d, Archive 365 d")]
+    dlq[("bronze/_dlq/clickstream/<br/>rejected events, JSON Lines")]
+    state[("_state/extract_orders.json<br/>extractor cursor")]
   end
 
   subgraph bq[BigQuery, built with dbt]
@@ -35,8 +37,10 @@ flowchart LR
   end
 
   export -- "export_to_bronze.py<br/>customer and payment_details left out" --> bronze
-  pg -. "L03: extract and change log, no secrets" .-> bronze
-  kafka -. "L03: continuous consumer" .-> bronze
+  pg -- "Airbyte, daily, incremental on id<br/>9 tables, pwd, card_no, cvv deselected" --> bronze
+  pg -- "extract_orders.py, incremental on order_id<br/>retries 1, 2, 4, 8 s" --> bronze
+  kafka -- "consume_clickstream.py, continuous<br/>JSON Schema, at least once" --> bronze
+  kafka -- "invalid events" --> dlq
   bronze -. "L04, L05" .-> silver -.-> gold
   gold -.-> analysts[Analysts and reports]
   gold -.-> ml[ML team: daily demand]
@@ -45,7 +49,9 @@ flowchart LR
 ```
 
 The two-tier platform is [ADR-0001](adr/0001-target-architecture.md); the
-bronze layout is [ADR-0002](adr/0002-bronze-layout.md). Who can read the
+bronze layout is [ADR-0002](adr/0002-bronze-layout.md); the ingestion modes are
+[ADR-0003](adr/0003-ingestion-modes.md), and what each path does when it fails
+is in [ingestion-failure-modes.md](ingestion-failure-modes.md). Who can read the
 bucket, and why that is too many people, is in [infra/iam.md](../infra/iam.md).
 
 ## Layers
@@ -62,6 +68,7 @@ bucket, and why that is too many people, is in [infra/iam.md](../infra/iam.md).
 |---|---|---|
 | [0001](adr/0001-target-architecture.md) | Two-tier: raw files in Cloud Storage, modelled layers in BigQuery | Accepted |
 | [0002](adr/0002-bronze-layout.md) | Bronze as zstd Parquet, all strings, partitioned by ingest date; no secrets landed | Accepted |
+| [0003](adr/0003-ingestion-modes.md) | Database by integer id cursor, clickstream by consumer group partitioned on `emitted_at`; all at least once | Accepted |
 
 ## Change log
 
@@ -69,3 +76,4 @@ bucket, and why that is too many people, is in [infra/iam.md](../infra/iam.md).
 |---|---|
 | L01 | First version |
 | L02 | The bronze bucket exists: its name, region, layout, lifecycle and access are on the diagram. Planned parts are dashed |
+| L03 | Three paths write into bronze without a person: Airbyte and the extractor from PostgreSQL, the consumer from Kafka, with its dead letter queue |

@@ -143,3 +143,41 @@ and `payment_details` without `card_no` and `cvv`.
 | | `est_delivery_date` | date | Promised delivery date | No |
 | | `actual_delivery_date` | date | Delivery date. Empty while not delivered (3,881 rows) | No |
 | `carrier` (4) | `unnamed_0`, `carrier_id`, `carrier_name` | | Four carriers, by name | No |
+
+## Clickstream events (issue 3.4)
+
+From the Kafka topic `clickstream`, landed by [ingestion/consume_clickstream.py](../ingestion/consume_clickstream.py) in `bronze/clickstream/emitted_date=YYYY-MM-DD/`, one row per event. The contract is [ingestion/clickstream.schema.json](../ingestion/clickstream.schema.json), version 1. Unlike the export, these columns keep the types the JSON carries; the timestamps stay strings, as sent.
+
+| Column | Type in bronze | Meaning | Personal data |
+|---|---|---|---|
+| `event_id` | string (UUID) | Unique per event; the key silver deduplicates on | No |
+| `event_type` | string | `product_viewed`, `added_to_cart` or `order_placed` | No |
+| `schema_version` | integer | Version of the event's contract; `1` today | No |
+| `event_time` | string, ISO 8601 UTC | When the action happened, on the simulator's clock (about 40 days behind real time). Use it for business dates | No |
+| `emitted_at` | string, ISO 8601 UTC | When the event was sent, real time. The bronze partition key | No |
+| `session_id` | string (UUID) | One shopping visit: links the events of one person's visit | **Pseudonymous**: it ties a browsing path to one person, and to a name through `buyer_id` |
+| `buyer_id` | string | The shopper, same id as `buyer.buyer_id` and `orders.buyer_id` | **Pseudonymous**: points to a customer, so to a name, phone and address through `customer` |
+| `p_id` | string | Product viewed or added (`product_viewed`, `added_to_cart`) | No |
+| `qty` | integer | Units added (`added_to_cart`) | No |
+| `price` | float | Unit price shown (`product_viewed`, `added_to_cart`) | No |
+| `order_id` | integer | Order created (`order_placed`), same id as `orders.order_id` | No |
+| `payment_method` | string | `Credit Card` or `PayPal` (`order_placed`) | No |
+| `amount` | float | Order total (`order_placed`) | No |
+| `currency` | string | ISO code, `EUR` (`order_placed`) | No |
+| `items` | string (JSON) | Order lines `[{p_id, qty, price}]` (`order_placed`) | No |
+| `kafka_partition`, `kafka_offset` | integer | Where the event was read in Kafka; added by the consumer | No |
+
+Rejected events land in `bronze/_dlq/clickstream/failed_date=YYYY-MM-DD/*.jsonl`, one JSON object per line: `raw` (the message as received, which may hold a `buyer_id`: **Pseudonymous**), `reason`, `failed_at`, `topic`, `partition`, `offset`.
+
+## Bronze has four shapes
+
+Silver must know which path wrote a file, because each one leaves a different shape.
+
+| Path in the bucket | Written by | Types | Extra columns |
+|---|---|---|---|
+| `bronze/<table>/ingest_date=…/` | `ingestion/batch/export_to_bronze.py` (step 2, CSV export) | every column a string (ADR-0002) | `unnamed_0`, the export's index |
+| `bronze/postgres/<table>/ingest_date=…/` | Airbyte (issue 3.1), nine tables | PostgreSQL's types | `_airbyte_raw_id`, `_airbyte_extracted_at`, `_airbyte_meta`, `_airbyte_generation_id` |
+| `bronze/extract/orders/ingest_date=…/` | `ingestion/extract_orders.py` (issue 3.2) | PostgreSQL's types | none: the file name `orders_<first>-<last>` gives the id range |
+| `bronze/clickstream/emitted_date=…/` | `ingestion/consume_clickstream.py` (issue 3.3) | the JSON's types, timestamps as strings | `kafka_partition`, `kafka_offset` |
+
+`orders` therefore exists three times in bronze (export, Airbyte, extractor). Silver picks one path per table and says which.
