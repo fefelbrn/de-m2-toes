@@ -2,9 +2,9 @@
 
 Where each project step stands, issue by issue. Updated at the end of every work session. Dates and owners are in [roadmap.md](roadmap.md) and the GitHub Project.
 
-Last update: 2026-10-27. IDs are step.number; the GitHub number follows in brackets. Status: ✅ done · 🟡 in progress · ⬜ not started.
+Last update: 2026-10-29. IDs are step.number; the GitHub number follows in brackets. Status: ✅ done · 🟡 in progress · ⬜ not started.
 
-Two rules apply to every step and are not issues of their own: the work reaches `main` through a pull request reviewed by another member, and every member pushes at least one commit. Today no pull request has been merged and only fefelbrn has committed, so no step is complete yet.
+Two rules apply to every step and are not issues of their own: the work reaches `main` through a pull request reviewed by another member, and every member pushes at least one commit. Today only fefelbrn has committed, and the one pull request merged (#76, issue 3.1) had no review from another member, so no step is complete yet.
 
 ## Step 1 · Start the platform
 
@@ -61,7 +61,7 @@ The exercises were done in personal resources (`gs://data-engineering-i2-feliz`)
 | Issue | Status |
 |---|---|
 | 3.1 Connector PostgreSQL → bronze, seven streams, secret columns deselected (#44) | ✅ |
-| 3.2 ingestion/extract_<table>.py: incremental, retries, credentials from env (#45) | ⬜ |
+| 3.2 ingestion/extract_<table>.py: incremental, retries, credentials from env (#45) | ✅ |
 | 3.3 Clickstream consumer, JSON schema enforced, dead letter queue tested (#46) | ⬜ |
 | 3.4 Failure modes, ADR-0003, dictionary and diagram updated (#47) | ⬜ |
 
@@ -69,12 +69,7 @@ The exercises were done in personal resources (`gs://data-engineering-i2-feliz`)
 
 The first load took three attempts (out of memory, `bronze/` deleted by mistake and restored from soft delete, cursors kept after the files were gone). These go in 3.4.
 
-**3.2 ⬜**
-
-- [ ] `ingestion/extract_<table>.py`, plain SQL through a driver.
-- [ ] Incremental, with a cursor that survives a restart.
-- [ ] Credentials from the environment.
-- [ ] Retries with a growing delay, then gives up.
+**3.2 ✅** `ingestion/extract_orders.py` copies `orders` into `bronze/extract/orders/` with psycopg 3, incrementally on `order_id`, cursor kept in `_state/extract_orders.json` in the group bucket. Credentials from `.env`, retries after 1, 2, 4, 8 s then gives up. Tested on 2026-10-29 (first run, rerun, new rows, database down and back). Evidence: [ingestion/README.md](../ingestion/README.md).
 
 **3.3 ⬜**
 
