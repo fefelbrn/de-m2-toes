@@ -2,7 +2,7 @@
 
 Where each project step stands, issue by issue. Updated at the end of every work session. Dates and owners are in [roadmap.md](roadmap.md) and the GitHub Project.
 
-Last update: 2026-10-29. IDs are step.number; the GitHub number follows in brackets. Status: ✅ done · 🟡 in progress · ⬜ not started.
+Last update: 2026-10-30. IDs are step.number; the GitHub number follows in brackets. Status: ✅ done · 🟡 in progress · ⬜ not started.
 
 Two rules apply to every step and are not issues of their own: the work reaches `main` through a pull request reviewed by another member, and every member pushes at least one commit. Today only fefelbrn has committed, and the one pull request merged (#76, issue 3.1) had no review from another member, so no step is complete yet.
 
@@ -62,8 +62,8 @@ The exercises were done in personal resources (`gs://data-engineering-i2-feliz`)
 |---|---|
 | 3.1 Connector PostgreSQL → bronze, seven streams, secret columns deselected (#44) | ✅ |
 | 3.2 ingestion/extract_<table>.py: incremental, retries, credentials from env (#45) | ✅ |
-| 3.3 Clickstream consumer, JSON schema enforced, dead letter queue tested (#46) | ⬜ |
-| 3.4 Failure modes, ADR-0003, dictionary and diagram updated (#47) | ⬜ |
+| 3.3 Clickstream consumer, JSON schema enforced, dead letter queue tested (#46) | ✅ |
+| 3.4 Failure modes, ADR-0003, dictionary and diagram updated (#47) | ✅ |
 
 **3.1 ✅** Airbyte (local, `abctl`) copies the company PostgreSQL into `gs://data-engineering-i2-toes-futcn/bronze/postgres/<table>/ingest_date=…/` as Parquet, every 24 hours, Incremental · Append with the table's id as cursor. Nine streams: the seven asked plus `customer` and `payment_details`, with `pwd`, `card_no` and `cvv` deselected. On 2026-10-27 every table in bronze matched `count(*)` in PostgreSQL. Evidence: [ingestion/airbyte/README.md](../ingestion/airbyte/README.md).
 
@@ -71,19 +71,16 @@ The first load took three attempts (out of memory, `bronze/` deleted by mistake 
 
 **3.2 ✅** `ingestion/extract_orders.py` copies `orders` into `bronze/extract/orders/` with psycopg 3, incrementally on `order_id`, cursor kept in `_state/extract_orders.json` in the group bucket. Credentials from `.env`, retries after 1, 2, 4, 8 s then gives up. Tested on 2026-10-29 (first run, rerun, new rows, database down and back). Evidence: [ingestion/README.md](../ingestion/README.md).
 
-**3.3 ⬜**
+**3.3 ✅** `ingestion/consume_clickstream.py` reads the Kafka topic `clickstream` into `bronze/clickstream/emitted_date=…/`, at least once (offsets committed after the write), partitioned by `emitted_at` because the simulator's clock is 40 days behind. `ingestion/clickstream.schema.json` is checked per `schema_version`; rejects go to `bronze/_dlq/clickstream/`. Tested on 2026-10-30: backlog, restart from the committed offsets, two broken events in the DLQ while the flow kept going. PR #78. Evidence: [ingestion/README.md](../ingestion/README.md).
 
-- [ ] `ingestion/consume_clickstream.py` writing partitioned Parquet into the group bucket, partition timestamp chosen and explained.
-- [ ] Delivery guarantee in the docstring, matching the code.
-- [ ] `ingestion/clickstream.schema.json`, enforced per `schema_version`.
-- [ ] Rejected events in `bronze/_dlq/` with row, reason and time; tested with a broken event, the pipeline kept running.
+**3.4 ✅** Written on 2026-10-30.
 
-**3.4 ⬜**
+- `docs/ingestion-failure-modes.md`: the eight failures and two more, four of them honestly "not handled", the incidents of the first Airbyte load, where every credential lives and how to revoke it.
+- `docs/adr/0003-ingestion-modes.md`: id cursor for the database (change data capture rejected), consumer group at least once for the clickstream, from our own measurements.
+- `docs/data-dictionary.md`: every clickstream field (`buyer_id` and `session_id` pseudonymous), and the four shapes of bronze with their extra columns.
+- `docs/architecture.md`: three solid arrows into bronze, the dead letter queue, ADR-0003.
 
-- [ ] `docs/ingestion-failure-modes.md`: the eight failures, at least one honest "not handled", where credentials live, how to revoke keys.
-- [ ] `docs/adr/0003-ingestion-modes.md`, from our measurements.
-- [ ] Data dictionary: clickstream fields (`buyer_id`, `session_id` answered) and the connector's extra columns.
-- [ ] Diagram: three arrows into bronze.
+Still to do for the step: the pull request `dev` → `main` closing #44 to #47, reviewed by another member, and a commit from each member.
 
 ## Step 4 · Warehouse
 
