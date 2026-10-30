@@ -49,7 +49,7 @@ fi
 # 3. One issue per row, added to the project with its dates and status
 ISSUES=$(gh issue list -R "$REPO" --state all --limit 500 --json title -q '.[].title')
 while IFS='|' read -r _ n task ms who start target status _; do
-  task=$(trim <<<"$task"); ms=$(trim <<<"$ms"); who=$(trim <<<"$who")
+  task="$(trim <<<"$n") $(trim <<<"$task")"; ms=$(trim <<<"$ms"); who=$(trim <<<"$who")  # title starts with the ID, e.g. "3.1 …"
   start=$(trim <<<"$start"); target=$(trim <<<"$target"); status=$(trim <<<"$status")
   body="Planned from $start to $target. Close it from the PR that does it: \`Closes #<this number>\`."
   grep -qxF "$task" <<<"$ISSUES" && { echo "skip (exists)  $task"; continue; }

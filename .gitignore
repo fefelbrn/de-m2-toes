@@ -16,7 +16,6 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
-requirements.txt
 
 # dbt
 transform/target/

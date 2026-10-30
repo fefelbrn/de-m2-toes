@@ -9,6 +9,8 @@ control: there are no per-object ACLs. Public access prevention is enforced.
 Read with `gcloud storage buckets get-iam-policy gs://data-engineering-i2-toes-futcn`
 on 2026-10-20: four role bindings, six principal–role pairs. They are the
 defaults Google Cloud adds to every new bucket; we have added none.
+Checked again on 2026-10-26, together with `gcloud storage buckets describe`:
+the bindings are unchanged, and the lifecycle rules match `lifecycle.json`.
 
 | Principal | Role | Scope | Why |
 |---|---|---|---|
