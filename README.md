@@ -36,6 +36,29 @@ Around it: ingestion jobs (batch, clickstream, CDC), Docker images, an Airflow D
 - Small commits, with messages that say why.
 - No secrets in the repo: no `.env`, service-account keys, `tfstate` or `tfvars`.
 
+## Install
+
+What a member needs on a laptop, from scratch:
+
+| Tool | Version we use | For |
+|---|---|---|
+| Docker Desktop | 29.7 | Building and running the job images |
+| Google Cloud CLI (`gcloud`) | any recent | Logging in to BigQuery, Cloud Storage and the image registry |
+| Python | 3.13 | Running the jobs and dbt outside Docker |
+| git, GitHub CLI (`gh`) | any recent | Branches, pull requests |
+
+```bash
+git clone https://github.com/fefelbrn/de-M2-toes.git && cd de-M2-toes
+gcloud auth login                                    # your account, for the CLI and docker push
+gcloud auth application-default login                # your account, for Python and dbt
+gcloud auth configure-docker europe-west1-docker.pkg.dev
+cp .env.example .env                                 # then fill it in; never committed
+python3.13 -m venv .venv && source .venv/bin/activate
+pip install -r ingestion/requirements.txt -r transform/requirements.txt
+```
+
+Nobody uses a key file: every tool runs with its member's own Google login. The jobs also ship as Docker images, `toes-ingestion` and `toes-dbt`: how to rebuild them to the same digest is in [docs/reproduce.md](docs/reproduce.md).
+
 ## Layout
 
 ```
@@ -44,6 +67,7 @@ docs/
   data-flows.md       data-flow matrix
   data-dictionary.md  bronze tables and columns
   costs.md            cost ledger
+  reproduce.md        rebuild our Docker images to the digests in the registry
   roadmap.md          source of the GitHub Project (milestones, issues, dates)
   adr/                architecture decision records, 0001 to 0010
   model/              dimensional model sketches
@@ -53,5 +77,5 @@ warehouse/            BigQuery DDL and the daily-demand materialised view
 transform/            dbt project: staging (silver), marts (gold), tests
 orchestration/dags/   Airflow DAG
 infra/                IAM, bucket lifecycle; infra/terraform/ from step 8
-scripts/              repo tooling (push_roadmap.sh: roadmap.md to GitHub Project)
+scripts/              repo tooling (push_roadmap.sh: roadmap.md to GitHub Project; build_image.sh: reproducible image builds)
 ```

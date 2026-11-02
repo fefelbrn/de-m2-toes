@@ -124,10 +124,12 @@ Merged into `main` on 2026-11-02 (PR #87), closing #51 to #54. Rebuilt on `dev` 
 | Issue | Status |
 |---|---|
 | 6.1 Dockerfiles and .dockerignore, images pushed with a real tag (#55) | ✅ |
-| 6.2 docs/reproduce.md with matching digests, README install notes (#56) | ⬜ |
+| 6.2 docs/reproduce.md with matching digests, README install notes (#56) | ✅ |
 | 6.3 ADR-0006 image tags and retention, a deletion actually run (#57) | ⬜ |
 
 **6.1 ✅** Two images in the class registry `europe-west1-docker.pkg.dev/data-engineering-i2/dataeng`, tagged with the git commit they are built from: `toes-ingestion:e0f52c1` (118 MB, both ingestion scripts) and `toes-dbt:e0f52c1` (283 MB, the dbt project). `linux/amd64`, non-root, no secret in the image. Checked on 2026-11-02: the extractor in its container wrote 1,457 new orders to bronze and moved the cursor to 224,883; `dbt debug` in its container connected to BigQuery. Evidence: [ingestion/README.md](../ingestion/README.md), [transform/README.md](../transform/README.md).
+
+**6.2 ✅** `scripts/build_image.sh` builds reproducibly: base pinned by digest, every library in `requirements.lock`, file dates and tag from the commit, no provenance, no `.pyc`. Images `toes-ingestion:769b4d9` and `toes-dbt:769b4d9`; on 2026-11-02 a rebuild with the build cache emptied gave the registry's digest for both. Install notes in the [README](../README.md). Evidence: [reproduce.md](reproduce.md).
 
 ## Step 7 · Orchestration
 
