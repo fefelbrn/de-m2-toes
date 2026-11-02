@@ -125,11 +125,61 @@ Merged into `main` on 2026-11-02 (PR #87), closing #51 to #54. Rebuilt on `dev` 
 |---|---|
 | 6.1 Dockerfiles and .dockerignore, images pushed with a real tag (#55) | ✅ |
 | 6.2 docs/reproduce.md with matching digests, README install notes (#56) | ✅ |
-| 6.3 ADR-0006 image tags and retention, a deletion actually run (#57) | ⬜ |
+| 6.3 ADR-0006 image tags and retention, a deletion actually run (#57) | 🟡 |
 
 **6.1 ✅** Two images in the class registry `europe-west1-docker.pkg.dev/data-engineering-i2/dataeng`, tagged with the git commit they are built from: `toes-ingestion:e0f52c1` (118 MB, both ingestion scripts) and `toes-dbt:e0f52c1` (283 MB, the dbt project). `linux/amd64`, non-root, no secret in the image. Checked on 2026-11-02: the extractor in its container wrote 1,457 new orders to bronze and moved the cursor to 224,883; `dbt debug` in its container connected to BigQuery. Evidence: [ingestion/README.md](../ingestion/README.md), [transform/README.md](../transform/README.md).
 
 **6.2 ✅** `scripts/build_image.sh` builds reproducibly: base pinned by digest, every library in `requirements.lock`, file dates and tag from the commit, no provenance, no `.pyc`. Images `toes-ingestion:769b4d9` and `toes-dbt:769b4d9`; on 2026-11-02 a rebuild with the build cache emptied gave the registry's digest for both. Install notes in the [README](../README.md). Evidence: [reproduce.md](reproduce.md).
+
+**6.3 🟡 Blocked: we cannot delete an image from the registry.** The retention policy has to be applied by a deletion that was actually run. The image to delete is `toes-ingestion:e0f52c1` (issue 6.1): replaced by `769b4d9`, and not reproducible.
+
+On 2026-11-02 at 21:15 we ran the deletion:
+
+```
+$ gcloud artifacts docker images delete europe-west1-docker.pkg.dev/data-engineering-i2/dataeng/toes-ingestion:e0f52c1 --delete-tags --quiet
+Digests:
+- europe-west1-docker.pkg.dev/data-engineering-i2/dataeng/toes-ingestion@sha256:9064cb9c485ea49331cd8e6fe5f644fceaa653d12a6267c654803e8470d588de
+
+Tags:
+- europe-west1-docker.pkg.dev/data-engineering-i2/dataeng/toes-ingestion:e0f52c1
+ERROR: (gcloud.artifacts.docker.images.delete) PERMISSION_DENIED: Permission 'artifactregistry.tags.delete' denied on resource '//artifactregistry.googleapis.com/projects/data-engineering-i2/locations/europe-west1/repositories/dataeng/packages/toes-ingestion/tags/e0f52c1' (or it may not exist). [...] This command is authenticated as fluberne@albertschool.com which is the active account specified by the [core/account] property.
+    permission: artifactregistry.tags.delete
+  reason: IAM_PERMISSION_DENIED
+exit code 1
+```
+
+To be sure the problem is the permission and not the command, we asked the IAM API which permissions our account holds on the registry. `testIamPermissions` returns, among the permissions it is given, those the caller has:
+
+```
+$ curl -s -X POST -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "Content-Type: application/json" \
+    https://artifactregistry.googleapis.com/v1/projects/data-engineering-i2/locations/europe-west1/repositories/dataeng:testIamPermissions \
+    -d '{"permissions": ["artifactregistry.repositories.downloadArtifacts", "artifactregistry.repositories.uploadArtifacts", "artifactregistry.tags.delete", "artifactregistry.versions.delete", "artifactregistry.repositories.update"]}'
+{
+  "permissions": [
+    "artifactregistry.repositories.downloadArtifacts",
+    "artifactregistry.repositories.uploadArtifacts"
+  ]
+}
+```
+
+and on the project, for creating a registry of our own:
+
+```
+$ curl -s -X POST -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "Content-Type: application/json" \
+    https://cloudresourcemanager.googleapis.com/v1/projects/data-engineering-i2:testIamPermissions \
+    -d '{"permissions": ["artifactregistry.repositories.create"]}'
+{}
+```
+
+We can pull and push, nothing else: the rights of the role Artifact Registry Writer. Deleting a tag or an image (`tags.delete`, `versions.delete`) and setting a cleanup policy (`repositories.update`) belong to Artifact Registry Repository Administrator, which we do not have; nor can we create a registry. That is sound for a registry the whole class shares (`group4-…`, `navy-…`, `ytno-…` sit next to ours): a member who could delete could delete another group's images.
+
+Next:
+
+1. Ask the teacher, by mail, for one of two things:
+   - **a registry of our own**, `toes`, in europe-west1, with Repository Administrator for the five of us: we run the deletion ourselves, set the retention as a cleanup policy, and import the registry into Terraform in step 8.1;
+   - or, if not, **that the teacher runs the deletion** of `toes-ingestion:e0f52c1` and `toes-dbt:e0f52c1`, and sends the output.
+2. Once it is done, paste the command and its output into ADR-0006 (`docs/adr/0006-image-tags.md`, the tag scheme and the retention policy) and mark 6.3 ✅.
+3. Meanwhile, ADR-0006 is written with the policy; it records this refusal as the reason the policy is not applied yet.
 
 ## Step 7 · Orchestration
 
