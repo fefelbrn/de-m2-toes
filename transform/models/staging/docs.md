@@ -43,7 +43,7 @@ One row per order line, deduplicated on order and product.
 {% enddocs %}
 
 {% docs stg_product %}
-One row per product, deduplicated on `p_id`; `qty` renamed `stock`.
+One row per product, deduplicated on `p_id`; `qty` renamed `stock`; the test rows listed in the `test_product_ids` var are left out.
 {% enddocs %}
 
 {% docs stg_review %}

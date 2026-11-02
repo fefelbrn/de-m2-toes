@@ -137,7 +137,12 @@ models:
                 severity: warn
       - name: c_id
         description: Customer who owns the address.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                where: is_default
+                severity: error
       - name: is_default
         description: True for the customer's default shipping address.
         data_tests: [not_null]

@@ -1,4 +1,4 @@
--- One row per product, latest copy; qty is the stock, renamed so it is not read as units sold.
+-- One row per product, latest copy, test rows left out; qty is the stock, renamed so it is not read as units sold.
 select
     p_id,
     p_name,
@@ -9,4 +9,5 @@ select
     _airbyte_extracted_at as extracted_at,
     ingest_date
 from {{ source('bronze', 'product') }}
+where p_id not in unnest({{ var('test_product_ids') }})
 qualify row_number() over (partition by p_id order by _airbyte_extracted_at desc) = 1

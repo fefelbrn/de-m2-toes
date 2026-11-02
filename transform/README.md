@@ -5,8 +5,8 @@ The dbt project `toes` turns bronze into silver (step 5.1) and gold (step 5.2). 
 | Layer | Dataset | Models | Built as |
 |---|---|---|---|
 | Sources | `toes_bronze` | external tables from [warehouse/01_bronze_external.sql](../warehouse/01_bronze_external.sql) | (not built by dbt) |
-| Silver | `toes_silver` | `models/staging/stg_*`, one per source | views |
-| Gold | `toes_gold` | step 5.2 | |
+| Silver | `toes_silver` | `models/staging/stg_*`, one per source; `seeds/categories`; `models/intermediate/int_order_lines` | views; the seed and `int_order_lines` as tables |
+| Gold | `toes_gold` | `models/gold/`: `fct_daily_demand`, `dim_product`, `dim_country`, `dim_date` | tables |
 
 ## Run it
 
@@ -16,7 +16,7 @@ gcloud auth application-default login     # dbt uses your own login, no key file
 cd transform
 dbt debug --profiles-dir .                # connection check
 dbt source freshness --profiles-dir .     # is bronze recent enough?
-dbt build --profiles-dir . -s staging     # builds the views, then runs their tests
+dbt build --profiles-dir .                # seed, silver, gold, and every test
 ```
 
 `profiles.yml` is committed: it holds no secret (`method: oauth`), and it caps every query at 1 GiB billed, as [ADR-0004](../docs/adr/0004-warehouse-pricing.md) asks.
@@ -66,3 +66,25 @@ The links between tables (`order_items` to `orders`, `product_reviews` to `revie
 **What staging does not do:** the business duplicates. Each order up to 111,322 has a twin at `order_id + 111,322` (same buyer on 98.7% of the pairs, same date on only 19.5%). Silver keeps both; which one counts is a gold rule (step 5.2).
 
 Every model has its description in `docs.md` and its columns and tests in `schema.yml`, in the same folder.
+
+## Gold: the daily-demand star (step 5.2)
+
+The star of [docs/model/star-daily-demand.md](../docs/model/star-daily-demand.md), built on 2026-11-02:
+
+| Model | Rows | Grain |
+|---|---|---|
+| `fct_daily_demand` | 206,075 | one product, one country, one day: `units_sold`, `revenue`, `order_lines`. Partitioned by month of `order_date`, clustered by `p_id`, `country` (step 4) |
+| `dim_product` | 42,858 | one product, with its category from the `categories` seed (Airbyte does not sync `category`) |
+| `dim_country` | 7 | the six countries of the default addresses, plus `Unknown` |
+| `dim_date` | 1,102 | every day from the first order (2023-09-15) to the last, sales or not |
+
+Everything delicate happens once, in `int_order_lines` (206,957 lines):
+
+- **The source's copied orders are left out.** Orders 111,323 to 222,644 repeat orders 1 to 111,322: same buyer, payment and lines on all 111,322 pairs, dated 0 to 4 days later. Kept, they would double every historical sale. The rule compares buyer, payment and lines with the order `twin_offset` ids earlier (a var, 111,322); it does not cut an id range.
+- **Fan-out:** a customer has two addresses. Only the default one is joined; a test on `stg_customer_shipping` checks there is at most one per customer, and `order_line_id` stays unique after every join.
+- **Country `Unknown`** for the 29 lines whose buyer has no address yet (new customers from the load generator), so no sale is dropped.
+- **Test rows:** `ZZZFL` ("Demo kettle", inserted by hand for a course exercise) is left out in `stg_product`, through the `test_product_ids` var.
+
+Two singular tests in `tests/` guard the fact: `assert_fct_daily_demand_grain` (no day, product and country twice) and `assert_fct_daily_demand_no_fan_out` (the fact's units and lines equal those of `int_order_lines`).
+
+`int_order_lines` is a table, not a view: as a view, `dim_date` read 173.6 MiB to find its first and last day; as a table, 1.7 MB.
