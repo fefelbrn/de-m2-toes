@@ -3,7 +3,7 @@
 Arrives in **L03 · Batch, streaming, CDC**: the pipelines that bring Albert's
 Marketplace's data into the bronze layer.
 
-In **L06** each ingestion job gets its Dockerfile here.
+Both scripts are packaged in one image, `toes-ingestion` (issue 6.1, [below](#docker-image-issue-61)).
 
 | Folder | What |
 |---|---|
@@ -12,6 +12,7 @@ In **L06** each ingestion job gets its Dockerfile here.
 | [`extract_orders.py`](extract_orders.py) | Incremental extract PostgreSQL → `bronze/extract/<table>/`, cursor in `_state/` (issue 3.2) |
 | [`consume_clickstream.py`](consume_clickstream.py), [`clickstream.schema.json`](clickstream.schema.json) | Kafka `clickstream` → `bronze/clickstream/emitted_date=<day>/`, rejects in `bronze/_dlq/clickstream/` (issue 3.3) |
 | [`requirements.txt`](requirements.txt) | Libraries of the two scripts, pinned |
+| [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore) | Image `toes-ingestion` with both scripts (issue 6.1) |
 
 ## extract_orders.py (issue 3.2)
 
@@ -62,3 +63,31 @@ Checked on 2026-10-30:
 | An event missing six fields | in the DLQ, each missing field named (`event_id`, `event_time`, `emitted_at`, `session_id`, `p_id`, `price`), offset 4884; the consumer kept writing the next batches |
 
 Not handled: a consumer stopped longer than Kafka's retention (a week) loses events; a file every 30 s makes many small files. Both are in [docs/ingestion-failure-modes.md](../docs/ingestion-failure-modes.md).
+
+## Docker image (issue 6.1)
+
+`toes-ingestion`, in the class registry `europe-west1-docker.pkg.dev/data-engineering-i2/dataeng`. Built from this folder; the tag is the git commit it is built from, never `latest`.
+
+```
+TAG=$(git rev-parse --short HEAD)
+REG=europe-west1-docker.pkg.dev/data-engineering-i2/dataeng
+docker build --platform linux/amd64 -t $REG/toes-ingestion:$TAG ingestion
+docker push $REG/toes-ingestion:$TAG
+```
+
+- **`python:3.13.7-slim`**, the exact version of our local environment. `linux/amd64` because Google Cloud runs amd64; on an arm64 Mac the build is emulated.
+- **What goes in:** the two scripts, the clickstream schema and `requirements.txt`, nothing else. `.dockerignore` leaves everything out first, then lets these four back in, so a `.env` or a key file put in the folder cannot reach the image.
+- **No secret in the image:** `DATABASE_URL`, `BUCKET` and the Google login are given at run time. The job runs as user `job`, not root.
+- **The script is the argument:** `extract_orders.py` by default, `consume_clickstream.py` when named.
+
+Run it on a laptop. Inside a container `localhost` is the container itself, so the database host becomes `host.docker.internal`:
+
+```
+docker run --rm --platform linux/amd64 --env-file .env \
+  -e DATABASE_URL="$(grep '^DATABASE_URL=' .env | cut -d= -f2- | sed 's/localhost/host.docker.internal/')" \
+  -v ~/.config/gcloud/application_default_credentials.json:/creds/adc.json:ro \
+  -e GOOGLE_APPLICATION_CREDENTIALS=/creds/adc.json \
+  $REG/toes-ingestion:$TAG
+```
+
+Checked on 2026-11-02 with `toes-ingestion:e0f52c1` (118 MB): `orders: 1457 rows, order_id 223427 to 224883`, one file under `bronze/extract/orders/ingest_date=2026-11-02/`, cursor moved to 224,883. With the database stopped, the same retries as outside the container (1, 2, 4, 8 s).
