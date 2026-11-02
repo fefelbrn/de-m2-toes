@@ -66,17 +66,16 @@ Not handled: a consumer stopped longer than Kafka's retention (a week) loses eve
 
 ## Docker image (issue 6.1)
 
-`toes-ingestion`, in the class registry `europe-west1-docker.pkg.dev/data-engineering-i2/dataeng`. Built from this folder; the tag is the git commit it is built from, never `latest`.
+`toes-ingestion`, in the class registry `europe-west1-docker.pkg.dev/data-engineering-i2/dataeng`. Built from this folder by [`scripts/build_image.sh`](../scripts/build_image.sh); the tag is the last commit that changed the image, never `latest`. The same commit always gives the same digest ([docs/reproduce.md](../docs/reproduce.md)).
 
 ```
-TAG=$(git rev-parse --short HEAD)
+scripts/build_image.sh ingestion --push    # build reproducibly, tag with the commit, push
 REG=europe-west1-docker.pkg.dev/data-engineering-i2/dataeng
-docker build --platform linux/amd64 -t $REG/toes-ingestion:$TAG ingestion
-docker push $REG/toes-ingestion:$TAG
+TAG=769b4d9
 ```
 
-- **`python:3.13.7-slim`**, the exact version of our local environment. `linux/amd64` because Google Cloud runs amd64; on an arm64 Mac the build is emulated.
-- **What goes in:** the two scripts, the clickstream schema and `requirements.txt`, nothing else. `.dockerignore` leaves everything out first, then lets these four back in, so a `.env` or a key file put in the folder cannot reach the image.
+- **`python:3.13.7-slim`, pinned by digest**, the exact version of our local environment; every library pinned in `requirements.lock`. `linux/amd64` because Google Cloud runs amd64; on an arm64 Mac the build is emulated.
+- **What goes in:** the two scripts, the clickstream schema and `requirements.lock`, nothing else. `.dockerignore` leaves everything out first, then lets these four back in, so a `.env` or a key file put in the folder cannot reach the image.
 - **No secret in the image:** `DATABASE_URL`, `BUCKET` and the Google login are given at run time. The job runs as user `job`, not root.
 - **The script is the argument:** `extract_orders.py` by default, `consume_clickstream.py` when named.
 

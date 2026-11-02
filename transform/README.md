@@ -91,13 +91,12 @@ Two singular tests in `tests/` guard the fact: `assert_fct_daily_demand_grain` (
 
 ## Docker image (issue 6.1)
 
-`toes-dbt`, in the class registry `europe-west1-docker.pkg.dev/data-engineering-i2/dataeng`, tagged with the git commit it is built from. It holds the project (`dbt_project.yml`, `profiles.yml`, `models/`, `seeds/`, `tests/`) and dbt; `target/`, `logs/` and `.user.yml` stay out (`.dockerignore`).
+`toes-dbt`, in the class registry `europe-west1-docker.pkg.dev/data-engineering-i2/dataeng`, built by [`scripts/build_image.sh`](../scripts/build_image.sh) and tagged with the last commit that changed it; the same commit always gives the same digest ([docs/reproduce.md](../docs/reproduce.md)). It holds the project (`dbt_project.yml`, `profiles.yml`, `models/`, `seeds/`, `tests/`) and dbt, every library pinned in `requirements.lock`; `target/`, `logs/` and `.user.yml` stay out (`.dockerignore`).
 
 ```bash
-TAG=$(git rev-parse --short HEAD)
+scripts/build_image.sh transform --push    # build reproducibly, tag with the commit, push
 REG=europe-west1-docker.pkg.dev/data-engineering-i2/dataeng
-docker build --platform linux/amd64 -t $REG/toes-dbt:$TAG transform
-docker push $REG/toes-dbt:$TAG
+TAG=769b4d9
 # The dbt command is the argument; `build` by default.
 docker run --rm --platform linux/amd64 \
   -v ~/.config/gcloud/application_default_credentials.json:/creds/adc.json:ro \
