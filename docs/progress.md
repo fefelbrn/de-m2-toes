@@ -84,30 +84,21 @@ Still to do for the step: the pull request `dev` → `main` closing #44 to #47, 
 
 ## Step 4 · Warehouse
 
-BigQuery dataset `toes_ugo_feliz_thomas_warehouse` (europe-west1) already holds tables built during the exercises; the repository holds none of it.
+Built on 2026-10-30 in datasets of the project, `toes_bronze` and `toes_warehouse` (europe-west1). The tables of the class exercises (`toes_ugo_feliz_thomas_warehouse`, reading a personal bucket) do not count and are not used.
 
 | Issue | Status |
 |---|---|
-| 4.1 Native tables, partitioning and clustering with before/after numbers (#48) | 🟡 |
-| 4.2 Daily-demand materialised view, three costed queries, cap seen to trip (#49) | 🟡 |
-| 4.3 ADR-0004 warehouse pricing and the slow-query runbook (#50) | ⬜ |
+| 4.1 Native tables, partitioning and clustering with before/after numbers (#48) | ✅ |
+| 4.2 Daily-demand materialised view, three costed queries, cap seen to trip (#49) | ✅ |
+| 4.3 ADR-0004 warehouse pricing and the slow-query runbook (#50) | ✅ |
 
-**4.1 🟡** Done in BigQuery: native `orders`, `order_items`, `product`, `review`, `product_reviews`, `customer_shipping`, `shipping_details`; partitioned `orders_p`, `order_items_p`, `order_items_pd`; clustered `order_items_pc`, `product_c`.
+**4.1 ✅** `warehouse/01_bronze_external.sql` reads the Airbyte files as external tables; `02_native_baseline.sql` copies five tables as native; `03_tuned.sql` partitions `orders` and `order_items` by month and clusters four tables. Measured with the cache off: Q1 41x, Q2 7.8x, Q3 1.0x (table too small to cluster). Evidence: [warehouse-tuning.md](warehouse-tuning.md) §1–2.
 
-- [ ] Point the eight `ext_*` tables at the group bucket: today they read `gs://data-engineering-i2-feliz`.
-- [ ] DDL in `warehouse/`.
-- [ ] `docs/warehouse-tuning.md`: what is loaded and what stays external, before/after bytes processed with cache off.
+**4.2 ✅** `mv_daily_demand` collapse ratio 1.14, `mv_monthly_demand` 2.47; reading August through the daily view costs 36x the partitioned table, so daily demand is served from `order_items_p`. Three queries costed. `maximum_bytes_billed` at 1 GiB in `warehouse/measure.sh`, seen to trip at 1 MB. Evidence: [warehouse-tuning.md](warehouse-tuning.md) §3–5.
 
-**4.2 🟡** Done in BigQuery: `mv_daily_demand`, `mv_weekly_demand`.
+**4.3 ✅** [ADR-0004](adr/0004-warehouse-pricing.md): on demand, about 0.06 TiB a month against a crossover near 390 TiB. [Runbook](runbooks/slow-query.md): seven ordered checks for a slow query.
 
-- [ ] View SQL in `warehouse/`, collapse ratio in `docs/warehouse-tuning.md`.
-- [ ] Three analytical queries with bytes processed and cost.
-- [ ] `maximum_bytes_billed` set, where and why, with the error it produces.
-
-**4.3 ⬜**
-
-- [ ] `docs/adr/0004-warehouse-pricing.md`: workload in numbers, crossover arithmetic, what would change our mind.
-- [ ] `docs/runbooks/slow-query.md`.
+Still to do for the step: the pull request `dev` → `main` closing #48 to #50.
 
 ## Step 5 · dbt and the medallion
 
