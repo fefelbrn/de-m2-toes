@@ -1,0 +1,7 @@
+version: 2
+
+data_tests:
+  - name: assert_fct_daily_demand_grain
+    description: '{{ doc("assert_fct_daily_demand_grain") }}'
+  - name: assert_fct_daily_demand_no_fan_out
+    description: '{{ doc("assert_fct_daily_demand_no_fan_out") }}'
