@@ -1,0 +1,28 @@
+name: toes
+version: "1.0.0"
+config-version: 2
+profile: toes
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+# Datasets: <target dataset>_<schema>, so toes_silver and toes_gold (step 5.2).
+models:
+  toes:
+    # Owner on every model: meta shows in dbt docs, labels show on the table in BigQuery.
+    +meta:
+      owner: Féliz Luberne
+      owner_github: fefelbrn
+      owner_since: "2026-11-02"
+    staging:
+      # A folder's labels replace the project's, they do not merge: set them all here.
+      # Label values: lower case, digits, - and _ only, so no accent and no slash in the date.
+      +labels:
+        owner: feliz-luberne
+        owner_since: "2026-11-02"
+        managed_by: dbt
+        layer: silver
+      +schema: silver
+      +materialized: view

@@ -1,0 +1,209 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: '{{ doc("stg_orders") }}'
+    columns:
+      - name: order_id
+        description: Order identifier.
+        data_tests: [unique, not_null]
+      - name: buyer_id
+        description: Customer who placed the order. Null on 2 orders in the source.
+      - name: payment_id
+        description: Payment method used. Null on 22 orders in the source.
+      - name: order_date
+        description: Day the order was placed.
+        data_tests: [not_null]
+      - name: extracted_at
+        description: When Airbyte read the row.
+      - name: ingest_date
+        description: Bronze partition the row came from.
+
+  - name: stg_order_items
+    description: '{{ doc("stg_order_items") }}'
+    columns:
+      - name: order_line_id
+        description: Order and product, the line's key.
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: Order the line belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+              config:
+                severity: warn
+      - name: p_id
+        description: Product.
+        data_tests: [not_null]
+      - name: qty
+        description: Units ordered.
+        data_tests: [not_null]
+      - name: price_at_purchase
+        description: Unit price paid.
+      - name: extracted_at
+        description: When Airbyte read the row.
+      - name: ingest_date
+        description: Bronze partition the row came from.
+
+  - name: stg_product
+    description: '{{ doc("stg_product") }}'
+    columns:
+      - name: p_id
+        description: Product identifier.
+        data_tests: [unique, not_null]
+      - name: p_name
+        description: Product name.
+      - name: p_desc
+        description: Product description.
+      - name: price
+        description: Current list price.
+      - name: stock
+        description: Units in stock (qty in the source). Changes with every order, which the id cursor does not see.
+      - name: category_id
+        description: Category, 1 (All Beauty) or 2 (Premium Beauty).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+                quote: false
+      - name: extracted_at
+        description: When Airbyte read the row.
+      - name: ingest_date
+        description: Bronze partition the row came from.
+
+  - name: stg_review
+    description: '{{ doc("stg_review") }}'
+    columns:
+      - name: review_id
+        description: Review identifier.
+        data_tests: [unique, not_null]
+      - name: buyer_id
+        description: Customer who wrote it.
+      - name: rating
+        description: 1 to 5.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: title
+        description: Review title, null when blank. Free text, may hold personal data.
+      - name: review_text
+        description: Review text (r_desc), null when blank. Free text, may hold personal data.
+      - name: extracted_at
+        description: When Airbyte read the row.
+      - name: ingest_date
+        description: Bronze partition the row came from.
+
+  - name: stg_product_reviews
+    description: '{{ doc("stg_product_reviews") }}'
+    columns:
+      - name: review_id
+        description: Review.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_review')
+                field: review_id
+              config:
+                severity: warn
+      - name: p_id
+        description: Product the review is about.
+        data_tests: [not_null]
+      - name: extracted_at
+        description: When Airbyte read the row.
+      - name: ingest_date
+        description: Bronze partition the row came from.
+
+  - name: stg_customer_shipping
+    description: '{{ doc("stg_customer_shipping") }}'
+    columns:
+      - name: address_id
+        description: Address.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_shipping_details')
+                field: address_id
+              config:
+                severity: warn
+      - name: c_id
+        description: Customer who owns the address.
+        data_tests: [not_null]
+      - name: is_default
+        description: True for the customer's default shipping address.
+        data_tests: [not_null]
+      - name: extracted_at
+        description: When Airbyte read the row.
+      - name: ingest_date
+        description: Bronze partition the row came from.
+
+  - name: stg_shipping_details
+    description: '{{ doc("stg_shipping_details") }}'
+    columns:
+      - name: address_id
+        description: Address.
+        data_tests: [unique, not_null]
+      - name: country
+        description: Country of the address (6 values).
+        data_tests: [not_null]
+      - name: extracted_at
+        description: When Airbyte read the row.
+      - name: ingest_date
+        description: Bronze partition the row came from.
+
+  - name: stg_clickstream
+    description: '{{ doc("stg_clickstream") }}'
+    columns:
+      - name: event_id
+        description: Event identifier, unique per event.
+        data_tests: [unique, not_null]
+      - name: event_type
+        description: product_viewed, added_to_cart or order_placed.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [product_viewed, added_to_cart, order_placed]
+      - name: schema_version
+        description: Version of the event's contract.
+      - name: event_at
+        description: When the action happened, simulator clock (about 40 days behind). Use it for business dates.
+        data_tests: [not_null]
+      - name: emitted_at
+        description: When the event was sent, real time.
+        data_tests: [not_null]
+      - name: session_id
+        description: One shopping visit.
+      - name: buyer_id
+        description: The shopper.
+      - name: p_id
+        description: Product viewed or added.
+      - name: qty
+        description: Units added (added_to_cart).
+      - name: price
+        description: Unit price shown.
+      - name: order_id
+        description: Order created (order_placed).
+      - name: payment_method
+        description: Credit Card or PayPal (order_placed).
+      - name: amount
+        description: Order total (order_placed).
+      - name: currency
+        description: ISO currency code (order_placed).
+      - name: items
+        description: Order lines as JSON (order_placed).
+      - name: kafka_partition
+        description: Kafka partition the event was read from.
+      - name: kafka_offset
+        description: Kafka offset the event was read at.
+      - name: emitted_date
+        description: Bronze partition, day of emitted_at.

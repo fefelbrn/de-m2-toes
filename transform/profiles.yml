@@ -1,0 +1,15 @@
+# No secret here: oauth uses each member's own login (gcloud auth application-default login).
+toes:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: data-engineering-i2
+      dataset: toes
+      location: europe-west1
+      threads: 4
+      priority: interactive
+      job_execution_timeout_seconds: 300
+      # Same cap as warehouse/measure.sh (ADR-0004): 1 GiB per query.
+      maximum_bytes_billed: 1073741824
