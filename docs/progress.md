@@ -117,15 +117,17 @@ Still to do for the step: the pull request `dev` → `main` closing #48 to #50.
 
 **5.4 ✅** [ADR-0005](adr/0005-materialisations.md): staging as views, `int_order_lines` and gold as tables, nothing incremental. Measured: a month of demand costs 180 KB from the gold table against 126 MB through the views; `dim_date` fell from 173.6 MiB to 1.7 MB once `int_order_lines` became a table.
 
-Still to do for the step: pull requests 5.1 to 5.4 into `dev`, reviewed, then `dev` → `main` closing #51 to #54.
+Merged into `main` on 2026-11-02 (PR #87), closing #51 to #54. Rebuilt on `dev` after Thomas's fix (test product lines left out): PASS=84, WARN=1 (AC7).
 
 ## Step 6 · Packaged jobs
 
 | Issue | Status |
 |---|---|
-| 6.1 Dockerfiles and .dockerignore, images pushed with a real tag (#55) | ⬜ |
+| 6.1 Dockerfiles and .dockerignore, images pushed with a real tag (#55) | ✅ |
 | 6.2 docs/reproduce.md with matching digests, README install notes (#56) | ⬜ |
 | 6.3 ADR-0006 image tags and retention, a deletion actually run (#57) | ⬜ |
+
+**6.1 ✅** Two images in the class registry `europe-west1-docker.pkg.dev/data-engineering-i2/dataeng`, tagged with the git commit they are built from: `toes-ingestion:e0f52c1` (118 MB, both ingestion scripts) and `toes-dbt:e0f52c1` (283 MB, the dbt project). `linux/amd64`, non-root, no secret in the image. Checked on 2026-11-02: the extractor in its container wrote 1,457 new orders to bronze and moved the cursor to 224,883; `dbt debug` in its container connected to BigQuery. Evidence: [ingestion/README.md](../ingestion/README.md), [transform/README.md](../transform/README.md).
 
 ## Step 7 · Orchestration
 
