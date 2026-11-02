@@ -107,7 +107,7 @@ Still to do for the step: the pull request `dev` → `main` closing #48 to #50.
 | 5.1 transform/: sources with freshness, one staging model per source (#51) | ✅ |
 | 5.2 Gold star schema, grain tests, fan-out handled (#52) | ✅ |
 | 5.3 Acceptance criteria as tests, lineage graph (#53) | ✅ |
-| 5.4 ADR-0005 materialisations (#54) | ⬜ |
+| 5.4 ADR-0005 materialisations (#54) | ✅ |
 
 **5.1 ✅** dbt project `toes` in `transform/` (dbt-core 1.12.6, dbt-bigquery 1.12.1). Eight bronze sources with freshness (Airbyte warn 24 h, error 72 h; clickstream warn 1 h, error 24 h): on 2026-11-02, 7 WARN and 1 ERROR, ingestion stopped. One staging view per source in `toes_silver`: deduplicated on the key, renamed, cast, personal address columns dropped. Owner in `meta` and as BigQuery labels on every model. Evidence: [transform/README.md](../transform/README.md).
 
@@ -115,7 +115,9 @@ Still to do for the step: the pull request `dev` → `main` closing #48 to #50.
 
 **5.3 ✅** Seven acceptance tests in `transform/tests/acceptance/`: 6 pass, AC7 warns on 15 order lines at 0 €. AC3 seen to fail with `buyer_id` added to the fact. Evidence: [model/acceptance-criteria.md](model/acceptance-criteria.md), [model/lineage.md](model/lineage.md).
 
-Still to do for the step: ADR-0005; pull requests 5.1, 5.2, 5.3 into `dev`, then `dev` → `main` closing #51 to #54.
+**5.4 ✅** [ADR-0005](adr/0005-materialisations.md): staging as views, `int_order_lines` and gold as tables, nothing incremental. Measured: a month of demand costs 180 KB from the gold table against 126 MB through the views; `dim_date` fell from 173.6 MiB to 1.7 MB once `int_order_lines` became a table.
+
+Still to do for the step: pull requests 5.1 to 5.4 into `dev`, reviewed, then `dev` → `main` closing #51 to #54.
 
 ## Step 6 · Packaged jobs
 
