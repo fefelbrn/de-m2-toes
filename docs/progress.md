@@ -2,7 +2,7 @@
 
 Where each project step stands, issue by issue. Updated at the end of every work session. Dates and owners are in [roadmap.md](roadmap.md) and the GitHub Project.
 
-Last update: 2026-10-30. IDs are step.number; the GitHub number follows in brackets. Status: ✅ done · 🟡 in progress · ⬜ not started.
+Last update: 2026-11-02. IDs are step.number; the GitHub number follows in brackets. Status: ✅ done · 🟡 in progress · ⬜ not started.
 
 Two rules apply to every step and are not issues of their own: the work reaches `main` through a pull request reviewed by another member, and every member pushes at least one commit. Today only fefelbrn has committed, and the one pull request merged (#76, issue 3.1) had no review from another member, so no step is complete yet.
 
@@ -104,10 +104,20 @@ Still to do for the step: the pull request `dev` → `main` closing #48 to #50.
 
 | Issue | Status |
 |---|---|
-| 5.1 transform/: sources with freshness, one staging model per source (#51) | ⬜ |
-| 5.2 Gold star schema, grain tests, fan-out handled (#52) | ⬜ |
-| 5.3 Acceptance criteria as tests, lineage graph (#53) | ⬜ |
-| 5.4 ADR-0005 materialisations (#54) | ⬜ |
+| 5.1 transform/: sources with freshness, one staging model per source (#51) | ✅ |
+| 5.2 Gold star schema, grain tests, fan-out handled (#52) | ✅ |
+| 5.3 Acceptance criteria as tests, lineage graph (#53) | ✅ |
+| 5.4 ADR-0005 materialisations (#54) | ✅ |
+
+**5.1 ✅** dbt project `toes` in `transform/` (dbt-core 1.12.6, dbt-bigquery 1.12.1). Eight bronze sources with freshness (Airbyte warn 24 h, error 72 h; clickstream warn 1 h, error 24 h): on 2026-11-02, 7 WARN and 1 ERROR, ingestion stopped. One staging view per source in `toes_silver`: deduplicated on the key, renamed, cast, personal address columns dropped. Owner in `meta` and as BigQuery labels on every model. Evidence: [transform/README.md](../transform/README.md).
+
+**5.2 ✅** `int_order_lines` removes the source's copied orders (111,322 pairs, same buyer, payment and lines) and joins the country of the default address only. Gold in `toes_gold`: `fct_daily_demand` (206,075 rows, partitioned by month, clustered by `p_id`, `country`), `dim_product`, `dim_country`, `dim_date`. Grain and fan-out tests pass. Evidence: [transform/README.md](../transform/README.md), Gold section.
+
+**5.3 ✅** Seven acceptance tests in `transform/tests/acceptance/`: 6 pass, AC7 warns on 15 order lines at 0 €. AC3 seen to fail with `buyer_id` added to the fact. Evidence: [model/acceptance-criteria.md](model/acceptance-criteria.md), [model/lineage.md](model/lineage.md).
+
+**5.4 ✅** [ADR-0005](adr/0005-materialisations.md): staging as views, `int_order_lines` and gold as tables, nothing incremental. Measured: a month of demand costs 180 KB from the gold table against 126 MB through the views; `dim_date` fell from 173.6 MiB to 1.7 MB once `int_order_lines` became a table.
+
+Still to do for the step: pull requests 5.1 to 5.4 into `dev`, reviewed, then `dev` → `main` closing #51 to #54.
 
 ## Step 6 · Packaged jobs
 

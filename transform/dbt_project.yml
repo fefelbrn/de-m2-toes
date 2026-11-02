@@ -1,0 +1,64 @@
+name: toes
+version: "1.0.0"
+config-version: 2
+profile: toes
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # The source holds a copy of each of its first orders, twin_offset ids later (step 5.2).
+  twin_offset: 111322
+  # Rows inserted in the source by hand for a course exercise, not real products (found 2026-11-02).
+  test_product_ids: ['ZZZFL']
+
+# Datasets: <target dataset>_<schema>, so toes_silver and toes_gold (step 5.2).
+models:
+  toes:
+    # Owner on every model: meta shows in dbt docs, labels show on the table in BigQuery.
+    +meta:
+      owner: Féliz Luberne
+      owner_github: fefelbrn
+      owner_since: "2026-11-02"
+    staging:
+      # A folder's labels replace the project's, they do not merge: set them all here.
+      # Label values: lower case, digits, - and _ only, so no accent and no slash in the date.
+      +labels:
+        owner: feliz-luberne
+        owner_since: "2026-11-02"
+        managed_by: dbt
+        layer: silver
+      +schema: silver
+      +materialized: view
+    intermediate:
+      +labels:
+        owner: feliz-luberne
+        owner_since: "2026-11-02"
+        managed_by: dbt
+        layer: silver
+      +schema: silver
+      # A table, not a view: dim_date and the fact both read it, and the twin search is the costly part.
+      +materialized: table
+    gold:
+      +labels:
+        owner: feliz-luberne
+        owner_since: "2026-11-02"
+        managed_by: dbt
+        layer: gold
+      +schema: gold
+      +materialized: table
+
+seeds:
+  toes:
+    +schema: silver
+    +meta:
+      owner: Féliz Luberne
+      owner_github: fefelbrn
+      owner_since: "2026-11-02"
+    +labels:
+      owner: feliz-luberne
+      owner_since: "2026-11-02"
+      managed_by: dbt
+      layer: silver

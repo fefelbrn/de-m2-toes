@@ -1,0 +1,83 @@
+version: 2
+
+models:
+  - name: dim_product
+    description: '{{ doc("dim_product") }}'
+    columns:
+      - name: p_id
+        description: Product identifier.
+        data_tests: [unique, not_null]
+      - name: p_name
+        description: Product name.
+      - name: category_id
+        description: Category identifier.
+        data_tests: [not_null]
+      - name: category_name
+        description: All Beauty or Premium Beauty, from the categories seed.
+        data_tests: [not_null]
+      - name: list_price
+        description: Current list price (not the price paid, which is on the fact).
+
+  - name: dim_country
+    description: '{{ doc("dim_country") }}'
+    columns:
+      - name: country
+        description: Country name, or Unknown.
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    description: '{{ doc("dim_date") }}'
+    columns:
+      - name: date_day
+        description: The day.
+        data_tests: [unique, not_null]
+      - name: year
+        description: Calendar year.
+      - name: quarter
+        description: Quarter, 1 to 4.
+      - name: month
+        description: Month, 1 to 12.
+      - name: month_name
+        description: Month in English.
+      - name: iso_week
+        description: ISO week number.
+      - name: day_name
+        description: Day of the week in English.
+      - name: is_weekend
+        description: True on Saturday and Sunday.
+
+  - name: fct_daily_demand
+    description: '{{ doc("fct_daily_demand") }}'
+    columns:
+      - name: order_date
+        description: Day of the orders.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: p_id
+        description: Product.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: p_id
+      - name: country
+        description: Country of the buyers' default address, or Unknown.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_country')
+                field: country
+      - name: units_sold
+        description: Sum of qty over the day's order lines.
+        data_tests: [not_null]
+      - name: revenue
+        description: Sum of qty × price paid, rounded to the cent.
+      - name: order_lines
+        description: Number of order lines.
+        data_tests: [not_null]

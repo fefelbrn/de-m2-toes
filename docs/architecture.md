@@ -73,6 +73,7 @@ bucket, and why that is too many people, is in [infra/iam.md](../infra/iam.md).
 | [0002](adr/0002-bronze-layout.md) | Bronze as zstd Parquet, all strings, partitioned by ingest date; no secrets landed | Accepted |
 | [0003](adr/0003-ingestion-modes.md) | Database by integer id cursor, clickstream by consumer group partitioned on `emitted_at`; all at least once | Accepted |
 | [0004](adr/0004-warehouse-pricing.md) | BigQuery on demand, every query capped at 1 GiB | Accepted |
+| [0005](adr/0005-materialisations.md) | dbt: views in staging, tables for the intermediate model and gold, nothing incremental yet | Accepted |
 
 ## Change log
 
