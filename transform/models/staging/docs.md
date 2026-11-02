@@ -39,7 +39,7 @@ One row per order, deduplicated on `order_id`; `discount_id` (always null) dropp
 {% enddocs %}
 
 {% docs stg_order_items %}
-One row per order line, deduplicated on order and product.
+One row per order line, deduplicated on order and product; the lines of the test products listed in the `test_product_ids` var are left out.
 {% enddocs %}
 
 {% docs stg_product %}

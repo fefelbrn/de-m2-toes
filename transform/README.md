@@ -75,7 +75,7 @@ The star of [docs/model/star-daily-demand.md](../docs/model/star-daily-demand.md
 |---|---|---|
 | `fct_daily_demand` | 206,075 | one product, one country, one day: `units_sold`, `revenue`, `order_lines`. Partitioned by month of `order_date`, clustered by `p_id`, `country` (step 4) |
 | `dim_product` | 42,858 | one product, with its category from the `categories` seed (Airbyte does not sync `category`) |
-| `dim_country` | 7 | the six countries of the default addresses, plus `Unknown` |
+| `dim_country` | 7 | the six countries of the shipping addresses, plus `Unknown` |
 | `dim_date` | 1,102 | every day from the first order (2023-09-15) to the last, sales or not |
 
 Everything delicate happens once, in `int_order_lines` (206,957 lines):
@@ -83,7 +83,7 @@ Everything delicate happens once, in `int_order_lines` (206,957 lines):
 - **The source's copied orders are left out.** Orders 111,323 to 222,644 repeat orders 1 to 111,322: same buyer, payment and lines on all 111,322 pairs, dated 0 to 4 days later. Kept, they would double every historical sale. The rule compares buyer, payment and lines with the order `twin_offset` ids earlier (a var, 111,322); it does not cut an id range.
 - **Fan-out:** a customer has two addresses. Only the default one is joined; a test on `stg_customer_shipping` checks there is at most one per customer, and `order_line_id` stays unique after every join.
 - **Country `Unknown`** for the 29 lines whose buyer has no address yet (new customers from the load generator), so no sale is dropped.
-- **Test rows:** `ZZZFL` ("Demo kettle", inserted by hand for a course exercise) is left out in `stg_product`, through the `test_product_ids` var.
+- **Test rows:** `ZZZFL` ("Demo kettle", inserted by hand for a course exercise) is left out in `stg_product` and its order lines in `stg_order_items`, through the `test_product_ids` var: neither the product nor its sales reach gold.
 
 Two singular tests in `tests/` guard the fact: `assert_fct_daily_demand_grain` (no day, product and country twice) and `assert_fct_daily_demand_no_fan_out` (the fact's units and lines equal those of `int_order_lines`).
 
