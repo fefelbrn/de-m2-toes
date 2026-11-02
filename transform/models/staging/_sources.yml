@@ -6,6 +6,10 @@ sources:
     database: data-engineering-i2
     schema: toes_bronze
     config:
+      meta:
+        owner: Féliz Luberne
+        owner_github: fefelbrn
+        owner_since: "2026-11-02"
       loaded_at_field: _airbyte_extracted_at
       freshness:
         warn_after: {count: 24, period: hour}

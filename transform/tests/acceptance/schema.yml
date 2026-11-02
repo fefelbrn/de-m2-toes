@@ -1,0 +1,17 @@
+version: 2
+
+data_tests:
+  - name: ac1_each_order_counted_once
+    description: '{{ doc("ac1_each_order_counted_once") }}'
+  - name: ac2_one_revenue_figure
+    description: '{{ doc("ac2_one_revenue_figure") }}'
+  - name: ac3_no_personal_data_in_gold
+    description: '{{ doc("ac3_no_personal_data_in_gold") }}'
+  - name: ac4_site_and_database_agree
+    description: '{{ doc("ac4_site_and_database_agree") }}'
+  - name: ac5_no_missing_day
+    description: '{{ doc("ac5_no_missing_day") }}'
+  - name: ac6_country_known
+    description: '{{ doc("ac6_country_known") }}'
+  - name: ac7_no_unexplained_free_sale
+    description: '{{ doc("ac7_no_unexplained_free_sale") }}'
