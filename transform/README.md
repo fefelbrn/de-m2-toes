@@ -63,6 +63,6 @@ Each model does the same four things, and nothing else:
 
 The links between tables (`order_items` to `orders`, `product_reviews` to `review`, `customer_shipping` to `shipping_details`) are tested with severity `warn`: Airbyte syncs the tables one after another, so a line can arrive a sync before its order.
 
-**What staging does not do:** the business duplicates. Each order up to 111,322 has a twin at `order_id + 111,322` (same buyer on 98.7% of the pairs, same date on only 19.5%). Silver keeps both; which one counts is a gold rule (step 5.2).
+**What staging does not do:** the business duplicates. Each order up to 111,322 has a twin at `order_id + 111,322`: same buyer, payment and lines on every pair, but the same date on only 19.5% of them (the copy is dated 0 to 4 days later). Silver keeps both; which one counts is a gold rule (step 5.2).
 
 Every model has its description in `docs.md` and its columns and tests in `schema.yml`, in the same folder.
