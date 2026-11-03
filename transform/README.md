@@ -88,3 +88,23 @@ Everything delicate happens once, in `int_order_lines` (206,957 lines):
 Two singular tests in `tests/` guard the fact: `assert_fct_daily_demand_grain` (no day, product and country twice) and `assert_fct_daily_demand_no_fan_out` (the fact's units and lines equal those of `int_order_lines`).
 
 `int_order_lines` is a table, not a view: as a view, `dim_date` read 173.6 MiB to find its first and last day; as a table, 1.7 MB.
+
+## Docker image (issue 6.1)
+
+`toes-dbt`, in the class registry `europe-west1-docker.pkg.dev/data-engineering-i2/dataeng`, built by [`scripts/build_image.sh`](../scripts/build_image.sh) and tagged with the last commit that changed it; the same commit always gives the same digest ([docs/reproduce.md](../docs/reproduce.md)). It holds the project (`dbt_project.yml`, `profiles.yml`, `models/`, `seeds/`, `tests/`) and dbt, every library pinned in `requirements.lock`; `target/`, `logs/` and `.user.yml` stay out (`.dockerignore`).
+
+```bash
+scripts/build_image.sh transform --push    # build reproducibly, tag with the commit, push
+REG=europe-west1-docker.pkg.dev/data-engineering-i2/dataeng
+TAG=769b4d9
+# The dbt command is the argument; `build` by default.
+docker run --rm --platform linux/amd64 \
+  -v ~/.config/gcloud/application_default_credentials.json:/creds/adc.json:ro \
+  -e GOOGLE_APPLICATION_CREDENTIALS=/creds/adc.json \
+  $REG/toes-dbt:$TAG source freshness
+```
+
+- **No secret in the image:** `profiles.yml` uses oauth, and the Google login is mounted read-only at run time. The job runs as user `job`, not root.
+- **No git in the image:** `dbt debug` reports `git [ERROR]`, because dbt uses git only to download packages (`dbt deps`) and the project has none. Adding git would cost about 40 MB for nothing; `dbt debug --connection` checks the connection alone.
+
+Checked on 2026-11-02 with `toes-dbt:e0f52c1` (283 MB): `dbt debug` in the container, `Connection test: [OK connection ok]`.
