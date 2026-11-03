@@ -1,4 +1,4 @@
-# Ingestion jobs: extract_orders.py (PostgreSQL to bronze) and consume_clickstream.py (Kafka to bronze).
+# Ingestion jobs: extract_day.py and extract_orders.py (PostgreSQL to bronze), consume_clickstream.py (Kafka to bronze).
 # Build and push with scripts/build_image.sh ingestion, which makes the build reproducible (docs/reproduce.md).
 # The script is the argument:  docker run ... toes-ingestion:<sha> consume_clickstream.py
 # The base is pinned by digest: the tag 3.13.7-slim can be moved to a patched image, the digest cannot.
@@ -19,7 +19,7 @@ WORKDIR /app
 COPY requirements.lock .
 RUN pip install --no-compile -r requirements.lock
 
-COPY extract_orders.py consume_clickstream.py clickstream.schema.json ./
+COPY extract_day.py extract_orders.py consume_clickstream.py clickstream.schema.json ./
 
 # No root inside the container.
 RUN useradd --create-home --uid 10001 job

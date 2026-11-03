@@ -15,7 +15,7 @@ models:
         description: Day the order was placed.
         data_tests: [not_null]
       - name: extracted_at
-        description: When Airbyte read the row.
+        description: When Airbyte or the extractor read the row; the latest copy is kept.
       - name: ingest_date
         description: Bronze partition the row came from.
 
@@ -44,7 +44,7 @@ models:
       - name: price_at_purchase
         description: Unit price paid.
       - name: extracted_at
-        description: When Airbyte read the row.
+        description: When Airbyte or the extractor read the row; the latest copy is kept.
       - name: ingest_date
         description: Bronze partition the row came from.
 

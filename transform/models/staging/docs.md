@@ -30,16 +30,24 @@ Customer to address link from PostgreSQL, through Airbyte.
 Addresses from PostgreSQL, through Airbyte.
 {% enddocs %}
 
+{% docs src_extract_day_orders %}
+Orders from PostgreSQL, one file per shop day, written by `ingestion/extract_day.py` when the scheduler runs it (step 7). A rerun replaces the day's file.
+{% enddocs %}
+
+{% docs src_extract_day_order_items %}
+Order lines from PostgreSQL, one file per shop day of their order, written by `ingestion/extract_day.py` (step 7). A rerun replaces the day's file.
+{% enddocs %}
+
 {% docs src_clickstream %}
 Clickstream events from Kafka, landed by `ingestion/consume_clickstream.py`.
 {% enddocs %}
 
 {% docs stg_orders %}
-One row per order, deduplicated on `order_id`; `discount_id` (always null) dropped.
+One row per order, from Airbyte and from the scheduled extractor, deduplicated on `order_id` (the latest copy wins); `discount_id` (always null) dropped.
 {% enddocs %}
 
 {% docs stg_order_items %}
-One row per order line, deduplicated on order and product; the lines of the test products listed in the `test_product_ids` var are left out.
+One row per order line, from Airbyte and from the scheduled extractor, deduplicated on order and product; the lines of the test products listed in the `test_product_ids` var are left out.
 {% enddocs %}
 
 {% docs stg_product %}
