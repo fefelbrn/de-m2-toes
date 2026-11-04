@@ -17,8 +17,8 @@ from toes_alerts import open_issue
 
 REGISTRY = "europe-west1-docker.pkg.dev/data-engineering-i2/dataeng"
 # Digests, not tags: a tag can be moved, a digest names one image (docs/reproduce.md).
-INGESTION_IMAGE = f"{REGISTRY}/toes-ingestion@sha256:TO_FILL"
-DBT_IMAGE = f"{REGISTRY}/toes-dbt@sha256:TO_FILL"
+INGESTION_IMAGE = f"{REGISTRY}/toes-ingestion@sha256:0715ca4d3df01f47719b3cdc9267e85e671dccf8358fd60df8f664f27533cd8a"
+DBT_IMAGE = f"{REGISTRY}/toes-dbt@sha256:efb288d1fa9b55506a42abd2254209e02b81076badf770b704486d01dc433697"
 
 # The member's own Google login, read-only in each job; no key file anywhere.
 GOOGLE_LOGIN = Mount(
