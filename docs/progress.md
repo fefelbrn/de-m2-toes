@@ -185,10 +185,14 @@ Next:
 
 | Issue | Status |
 |---|---|
-| 7.1 Airflow DAG end to end, retries, failure alert to a named person (#58) | ⬜ |
+| 7.1 Airflow DAG end to end, retries, failure alert to a named person (#58) | 🟡 |
 | 7.2 Idempotency per writing task and ADR-0007 (#59) | ⬜ |
 | 7.3 Quality gate fired with a poison row, back-fill with a prediction (#60) | ⬜ |
 | 7.4 docs/runbooks/failed-run.md (#61) | ⬜ |
+
+**7.1 🟡** `orchestration/docker-compose.yml` runs our own Airflow 3.3.2 (UI on :8088); `orchestration/dags/toes_daily.py` runs `extract_orders` + `extract_order_items` (toes-ingestion) → `dbt_run` → `dbt_test` (toes-dbt), `@daily`. Each task gets its day from the run (`RUN_DATE={{ data_interval_start | ds }}`); the extractor copies shop day RUN_DATE − 39. First scheduled run, `scheduled__2026-11-04`, no manual step, all green: predicted 259 orders and 432 lines for shop day 2026-09-26 from PostgreSQL, got 259 and 432; dbt run PASS=13, dbt test PASS=70 WARN=1. Retries: 2 on extracts (5 then 10 min), 1 on dbt. The failure alert (a GitHub issue assigned to @fefelbrn) is wired but has not fired yet: it fires in 7.3 with the poison row, and #58 stays open until then. Evidence: [orchestration.md](orchestration.md#first-scheduled-run).
+
+What broke on the way: `platform=` is not an argument of DockerOperator 4.5.9 (DAG import error); naming the images by digest made every task try to pull, because DockerOperator looks local images up by a filter that never matches `name@sha256:…`, and this Airflow has no registry login (403), so the DAG names them by the commit tag `f56c098`, digest noted beside it; in Airflow 3, `@daily` starts the interval at the run's own date, so the 2026-11-04 run covers 2026-11-04, not 2026-11-03.
 
 ## Step 8 · Infrastructure as code
 
