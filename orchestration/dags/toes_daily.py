@@ -30,7 +30,6 @@ GOOGLE_LOGIN = Mount(
 
 docker_job = dict(
     docker_url=os.environ.get("TOES_DOCKER_URL", "unix://var/run/docker.sock"),
-    platform="linux/amd64",
     force_pull=False,
     mount_tmp_dir=False,
     mounts=[GOOGLE_LOGIN],
