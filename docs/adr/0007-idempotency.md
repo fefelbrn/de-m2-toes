@@ -40,15 +40,17 @@ Each writing task replaces what it owns and never appends: the extractor **repla
 | Task | Mechanism | Chosen over |
 |---|---|---|
 | `extract_orders`, `extract_order_items` | partition replaced (one object per shop day) | append a new file per run, and dedup later |
-| `dbt_run`, staging | `CREATE OR REPLACE VIEW` + dedup on `order_id` / (`order_id`, `p_id`), latest copy kept | `MERGE` into a stored bronze-union table |
-| `dbt_run`, intermediate and gold | `CREATE OR REPLACE TABLE` (new table, then swap) | incremental `MERGE` on `order_id` |
-| `dbt_test` | writes nothing | |
+| `dbt_build`, staging | `CREATE OR REPLACE VIEW` + dedup on `order_id` / (`order_id`, `p_id`), latest copy kept | `MERGE` into a stored bronze-union table |
+| `dbt_build`, intermediate and gold | `CREATE OR REPLACE TABLE` (new table, then swap) | incremental `MERGE` on `order_id` |
+| `dbt_build`, seeds | full reload of the CSV | |
+| `dbt_build`, tests | writes nothing | |
 | `on_failure_callback` | none: a new GitHub issue per final failure | look up an open issue for the same task and day first |
 
 ## Consequences
 
 - **Easier:** any day can be rerun, retried or back-filled with the same command and no clean-up first; the runbook can answer "is it safe to rerun?" with yes ([failed-run.md](../runbooks/failed-run.md)).
-- **Harder:** every run rebuilds all of silver and gold, so the cost grows with history, not with the day. If `dbt_run` fails halfway, gold mixes new and old tables until the rerun ends: inconsistent for a while, never duplicated.
+- **Harder:** every run rebuilds all of silver and gold, so the cost grows with history, not with the day. If `dbt_build` fails halfway, gold mixes new and old tables until the rerun ends: inconsistent for a while, never duplicated.
+- **Reruns are safe in sequence, not in parallel.** Two builds of different days replace the same silver and gold tables and reload the same seeds; on 2026-11-04 a back-fill started four at once and three failed on `seed categories`. The DAG's `max_active_runs=1` only bounds scheduled runs, so every back-fill takes `--max-active-runs 1` ([orchestration.md, Back-fill](../orchestration.md#back-fill)).
 - **The one we are least sure about: the extractor's day.** A rerun of an interval copies the same shop day only while `SOURCE_LAG_DAYS` stays 39, and the shop's clock drifts: on 2026-11-04 it had reached 2026-09-27 when 39 days predicted 2026-09-26. Two things can go wrong, neither a double count (the file is replaced and staging dedups on the key): if the day is still open when copied, the file misses its last orders until a rerun; if someone changes the lag, an old interval reruns onto a different shop day and leaves the first file in place. The fix, when we get to it: read the shop day from the source (`max(order_date)` of closed days) rather than from a constant.
 - **Watch, and what would change the decision:**
   - **`int_order_lines` build above 1 minute or 10 GB** (129 MB today): make it incremental, with `MERGE` on `order_id`, and add a test that `order_id` stays unique after the merge.
