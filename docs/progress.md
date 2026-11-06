@@ -185,10 +185,20 @@ Next:
 
 | Issue | Status |
 |---|---|
-| 7.1 Airflow DAG end to end, retries, failure alert to a named person (#58) | ⬜ |
-| 7.2 Idempotency per writing task and ADR-0007 (#59) | ⬜ |
-| 7.3 Quality gate fired with a poison row, back-fill with a prediction (#60) | ⬜ |
-| 7.4 docs/runbooks/failed-run.md (#61) | ⬜ |
+| 7.1 Airflow DAG end to end, retries, failure alert to a named person (#58) | ✅ |
+| 7.2 Idempotency per writing task and ADR-0007 (#59) | ✅ |
+| 7.3 Quality gate fired with a poison row, back-fill with a prediction (#60) | ✅ |
+| 7.4 docs/runbooks/failed-run.md (#61) | ✅ |
+
+**7.1 ✅** `orchestration/docker-compose.yml` runs our own Airflow 3.3.2 (UI on :8088); `orchestration/dags/toes_daily.py` runs `extract_orders` + `extract_order_items` (toes-ingestion) → `dbt_run` → `dbt_test` (toes-dbt), `@daily`. Each task gets its day from the run (`RUN_DATE={{ data_interval_start | ds }}`); the extractor copies shop day RUN_DATE − 39. First scheduled run, `scheduled__2026-11-04`, no manual step, all green: predicted 259 orders and 432 lines for shop day 2026-09-26 from PostgreSQL, got 259 and 432; dbt run PASS=13, dbt test PASS=70 WARN=1. Retries: 2 on extracts (5 then 10 min), 1 on dbt. The failure alert (a GitHub issue assigned to @fefelbrn) is wired but has not fired yet: it fires in 7.3 with the poison row, it fired in 7.3 ([#94](https://github.com/fefelbrn/de-M2-toes/issues/94), [#95](https://github.com/fefelbrn/de-M2-toes/issues/95)), so 7.1 is ✅. Evidence: [orchestration.md](orchestration.md#first-scheduled-run).
+
+What broke on the way: `platform=` is not an argument of DockerOperator 4.5.9 (DAG import error); naming the images by digest made every task try to pull, because DockerOperator looks local images up by a filter that never matches `name@sha256:…`, and this Airflow has no registry login (403), so the DAG names them by the commit tag `f56c098`, digest noted beside it; in Airflow 3, `@daily` starts the interval at the run's own date, so the 2026-11-04 run covers 2026-11-04, not 2026-11-03.
+
+**7.2 ✅** [orchestration.md](orchestration.md#idempotency-why-running-a-task-twice-is-safe) names one mechanism per writing task (partition replaced, key dedup in staging, `CREATE OR REPLACE`, seed reload) and says the alert callback is not idempotent; [ADR-0007](adr/0007-idempotency.md) gathers the decision and names the one we are least sure about, the extractor's shop day under a drifting clock.
+
+**7.3 ✅** Poison row (null `p_id`, shop day 2026-09-26) with [`orchestration/drills/poison_row.py`](../orchestration/drills/poison_row.py). With `dbt run` then `dbt test` the gate was an alarm: run red, alert #94, and +99,990 of revenue reached `fct_daily_demand`. With `dbt build` it is a lock: run red, alert #95, 29 nodes skipped, gold not rebuilt. Back-fill of runs 2026-10-26 to 2026-10-29 (shop days 2026-09-17 to 09-20): prediction written first, counts matched exactly, silver and gold unchanged. Not predicted: `backfill create` ignores the DAG's `max_active_runs=1` (its own default is 10), so the four builds collided on a seed; next time `--max-active-runs 1`. Evidence: [orchestration.md](orchestration.md#quality-gate).
+
+**7.4 ✅** [runbooks/failed-run.md](runbooks/failed-run.md), in the brief's order: the alert and what it does not say; where to look first; the three breaks of our own week (a login, the image or the DAG file, a test catching bad data) and the rarer ones; "is it safe to rerun" answered from 7.2, with the two cases where it is not (two builds at once, a failed test before the data is fixed); who to tell and when to stop. Every case in it happened on 2026-11-04; the drill corrected two lines of the first draft of orchestration.md (the retry delay, and back-fills ignoring `max_active_runs`).
 
 ## Step 8 · Infrastructure as code
 
