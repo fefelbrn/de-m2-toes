@@ -76,20 +76,20 @@ with DAG(
         for table in ("orders", "order_items")
     }
 
-    dbt = {
-        command: DockerOperator(
-            task_id=f"dbt_{command}",
-            image=DBT_IMAGE,
-            command=[command],
-            environment={
-                "RUN_DATE": "{{ data_interval_start | ds }}",
-                "GOOGLE_APPLICATION_CREDENTIALS": "/creds/adc.json",
-            },
-            # A failed test fails again: one retry, for BigQuery itself.
-            retries=1,
-            **docker_job,
-        )
-        for command in ("run", "test")
-    }
+    # The quality gate. `dbt build` tests each model right after building it and skips everything
+    # downstream of a failed test, so a bad row stops at the model that caught it. `dbt run` then
+    # `dbt test` published gold first and tested it after: the poison row reached the mart (7.3).
+    dbt_build = DockerOperator(
+        task_id="dbt_build",
+        image=DBT_IMAGE,
+        command=["build"],
+        environment={
+            "RUN_DATE": "{{ data_interval_start | ds }}",
+            "GOOGLE_APPLICATION_CREDENTIALS": "/creds/adc.json",
+        },
+        # A failed test fails again: one retry, for BigQuery itself.
+        retries=1,
+        **docker_job,
+    )
 
-    [extract["orders"], extract["order_items"]] >> dbt["run"] >> dbt["test"]
+    [extract["orders"], extract["order_items"]] >> dbt_build
