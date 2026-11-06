@@ -1,6 +1,6 @@
 # Bronze landing bucket (L02). Lifecycle rules mirror ../lifecycle.json.
 resource "google_storage_bucket" "bronze" {
-  name                        = "data-engineering-i2-toes-futcn"
+  name = "data-engineering-i2-toes-futcn"
   location                    = "EUROPE-WEST1"
   storage_class               = "STANDARD"
   uniform_bucket_level_access = true
