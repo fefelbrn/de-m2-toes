@@ -17,4 +17,11 @@ terraform {
 provider "google" {
   project = "data-engineering-i2"
   region  = "europe-west1"
+
+  # Convention in docs/costs.md. Applied to every resource that accepts labels.
+  default_labels = {
+    team        = "toes"
+    environment = "prod"
+    managed_by  = "terraform"
+  }
 }
