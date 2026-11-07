@@ -58,7 +58,7 @@ start leaving out.
 | Key | Values | Why it exists |
 |---|---|---|
 | `team` | `toes` | Who to ask about a line on the bill. The project is shared by the whole class: without it, our spend and another group's look the same |
-| `environment` | `prod` | This is the pipeline that runs every day. Our personal exercise resources in the same project are `dev`, or unlabelled, and must never be read as part of it |
+| `environment` | `prod` | This is the pipeline that runs every day. A test or a throwaway copy would be `dev`, and must never be read as part of it |
 | `layer` | `bronze`, `silver`, `gold`, `warehouse`, `state` | Which stage of the pipeline costs: the first question we would ask of any increase |
 | `managed_by` | `terraform`, `dbt`, `hand` | How to change the resource: by a pull request on `infra/terraform/`, by a dbt model, or by hand (and then it must be written down in [infra.md](infra.md)) |
 
@@ -89,18 +89,15 @@ is the whole history of the project.
 And labelling every resource still leaves most of our spend unattributed:
 
 - **Queries are billed to the job, not to the dataset they read.** A label on
-  `toes_gold` does not reach the query that scans it. Over the 30 days to
-  2026-11-07, our own jobs (`INFORMATION_SCHEMA.JOBS_BY_USER`, one member's
-  view only) billed **24.1 GiB in 2,186 jobs; none carries `team`**. 1,628 carry
-  `dbt_invocation_id`, which dbt adds to every job: it says which run, not whose.
+  `toes_gold` does not reach the query that scans it. Over the 30 days before
+  the labels (to 2026-11-07 15:15 UTC), the jobs that read or wrote our four
+  datasets (`INFORMATION_SCHEMA.JOBS`) billed **16.2 GiB in 1,260 jobs; none
+  carries `team`**. 1,147 carry `dbt_invocation_id`, which dbt adds to every
+  job: it says which run, not whose.
   Analysis, our largest unit, is therefore the one we cannot attribute by label.
 - **dbt tables carry an older convention.** Since step 5.2,
   [`dbt_project.yml`](../transform/dbt_project.yml) labels every table with
   `owner`, `owner_since`, `managed_by: dbt` and `layer`, but not `team` or
   `environment`. To align, and to label dbt's jobs too.
-- **Resources we made by hand outside the pipeline**: `toes_ugo_feliz_thomas_warehouse`
-  (L01 dataset, no labels) and each member's exercise buckets and
-  datasets. They are not in Terraform, so they stay unlabelled until someone
-  deletes or adopts them.
 - **What the class shares** (the image registry `dataeng`, the project itself)
   is not ours to label.
