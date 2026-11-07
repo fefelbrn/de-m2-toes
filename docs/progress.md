@@ -232,10 +232,18 @@ What broke on the way: `platform=` is not an argument of DockerOperator 4.5.9 (D
 
 | Issue | Status |
 |---|---|
-| 10.1 docs/governance.md: classification policy and access matrix (#68) | ⬜ |
-| 10.2 Audit log, two columns tagged and refused, one grant narrowed (#69) | ⬜ |
-| 10.3 docs/runbooks/erasure.md, run once (#70) | ⬜ |
-| 10.4 ADR-0010 data classification (#71) | ⬜ |
+| 10.1 docs/governance.md: classification policy and access matrix (#68) | ✅ |
+| 10.2 Audit log, two columns tagged and refused, one grant narrowed (#69) | 🟡 refusal from a non-student account pending |
+| 10.3 docs/runbooks/erasure.md, run once (#70) | ✅ |
+| 10.4 ADR-0010 data classification (#71) | ✅ |
+
+**10.1 ✅** [governance.md](governance.md): every column of the four datasets (31 tables and views, checked against `INFORMATION_SCHEMA.COLUMNS`) with a class and an owner; free text marked `unclassified`; access matrix for analyst, ML account and engineer, with a route for each no.
+
+**10.2 🟡** Audit before tagging, from `INFORMATION_SCHEMA.JOBS` (Data Access logs are closed to us). Taxonomy `toes-data-classes` and three policy tags in Terraform, engineers as fine-grained readers; `toes_warehouse.review.r_desc` and `orders_p.buyer_id` tagged. **Not refused for our accounts**: Fine-Grained Reader is granted at project level. Tagging bronze `phone` refused by BigQuery (plain external table). Grant narrowed: `toes_warehouse` to `dataViewer`, reason in commit `9b3e5b3`. Gaps in [governance.md](governance.md#gaps-between-the-matrix-and-reality). Waiting on a query from an account without the project-level role.
+
+**10.3 ✅** [runbooks/erasure.md](runbooks/erasure.md) and [`scripts/erasure.py`](../scripts/erasure.py), run once on 2026-11-07 on a real customer: 22 bronze files and 32 rows rewritten, 4 warehouse tables, dbt rebuilt, proof at 0, 5 min 16 s. The test caught the script about to erase another customer's events (shared `event_id`s); the copies that survive are measured: soft delete to 2026-11-14, time travel and fail-safe to 2026-11-21, the shop's database. It also found names, e-mails and card expiry dates landed by Airbyte in files no table reads.
+
+**10.4 ✅** [ADR-0010](adr/0010-data-classification.md): classification enforced by policy tags over a view per consumer, a dataset per level, or trust; argued with what step 10.2 found (a tag bypassed silently, a table that cannot take one), hence gold kept free of personal columns as a second line.
 
 ## Step 11 · Ready to defend
 
