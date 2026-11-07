@@ -3,17 +3,20 @@ version: 2
 models:
   - name: stg_orders
     description: '{{ doc("stg_orders") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [order_id, order_date]
+            unique: [order_id]
     columns:
       - name: order_id
         description: Order identifier.
-        data_tests: [unique, not_null]
       - name: buyer_id
         description: Customer who placed the order. Null on 2 orders in the source.
       - name: payment_id
         description: Payment method used. Null on 22 orders in the source.
       - name: order_date
         description: Day the order was placed.
-        data_tests: [not_null]
       - name: extracted_at
         description: When Airbyte or the extractor read the row; the latest copy is kept.
       - name: ingest_date
@@ -21,14 +24,17 @@ models:
 
   - name: stg_order_items
     description: '{{ doc("stg_order_items") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [order_line_id, order_id, p_id, qty]
+            unique: [order_line_id]
     columns:
       - name: order_line_id
         description: Order and product, the line's key.
-        data_tests: [unique, not_null]
       - name: order_id
         description: Order the line belongs to.
         data_tests:
-          - not_null
           - relationships:
               arguments:
                 to: ref('stg_orders')
@@ -37,10 +43,8 @@ models:
                 severity: warn
       - name: p_id
         description: Product.
-        data_tests: [not_null]
       - name: qty
         description: Units ordered.
-        data_tests: [not_null]
       - name: price_at_purchase
         description: Unit price paid.
       - name: extracted_at
@@ -50,10 +54,14 @@ models:
 
   - name: stg_product
     description: '{{ doc("stg_product") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [p_id]
+            unique: [p_id]
     columns:
       - name: p_id
         description: Product identifier.
-        data_tests: [unique, not_null]
       - name: p_name
         description: Product name.
       - name: p_desc
@@ -76,16 +84,19 @@ models:
 
   - name: stg_review
     description: '{{ doc("stg_review") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [review_id, rating]
+            unique: [review_id]
     columns:
       - name: review_id
         description: Review identifier.
-        data_tests: [unique, not_null]
       - name: buyer_id
         description: Customer who wrote it.
       - name: rating
         description: 1 to 5.
         data_tests:
-          - not_null
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5]
@@ -101,12 +112,15 @@ models:
 
   - name: stg_product_reviews
     description: '{{ doc("stg_product_reviews") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [review_id, p_id]
+            unique: [review_id]
     columns:
       - name: review_id
         description: Review.
         data_tests:
-          - unique
-          - not_null
           - relationships:
               arguments:
                 to: ref('stg_review')
@@ -115,7 +129,6 @@ models:
                 severity: warn
       - name: p_id
         description: Product the review is about.
-        data_tests: [not_null]
       - name: extracted_at
         description: When Airbyte read the row.
       - name: ingest_date
@@ -123,12 +136,15 @@ models:
 
   - name: stg_customer_shipping
     description: '{{ doc("stg_customer_shipping") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [address_id, c_id, is_default]
+            unique: [address_id]
     columns:
       - name: address_id
         description: Address.
         data_tests:
-          - unique
-          - not_null
           - relationships:
               arguments:
                 to: ref('stg_shipping_details')
@@ -138,14 +154,12 @@ models:
       - name: c_id
         description: Customer who owns the address.
         data_tests:
-          - not_null
           - unique:
               config:
                 where: is_default
                 severity: error
       - name: is_default
         description: True for the customer's default shipping address.
-        data_tests: [not_null]
       - name: extracted_at
         description: When Airbyte read the row.
       - name: ingest_date
@@ -153,13 +167,16 @@ models:
 
   - name: stg_shipping_details
     description: '{{ doc("stg_shipping_details") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [address_id, country]
+            unique: [address_id]
     columns:
       - name: address_id
         description: Address.
-        data_tests: [unique, not_null]
       - name: country
         description: Country of the address (6 values).
-        data_tests: [not_null]
       - name: extracted_at
         description: When Airbyte read the row.
       - name: ingest_date
@@ -167,14 +184,17 @@ models:
 
   - name: stg_clickstream
     description: '{{ doc("stg_clickstream") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [event_id, event_type, event_at, emitted_at]
+            unique: [event_id]
     columns:
       - name: event_id
         description: Event identifier, unique per event.
-        data_tests: [unique, not_null]
       - name: event_type
         description: product_viewed, added_to_cart or order_placed.
         data_tests:
-          - not_null
           - accepted_values:
               arguments:
                 values: [product_viewed, added_to_cart, order_placed]
@@ -182,10 +202,8 @@ models:
         description: Version of the event's contract.
       - name: event_at
         description: When the action happened, simulator clock (about 40 days behind). Use it for business dates.
-        data_tests: [not_null]
       - name: emitted_at
         description: When the event was sent, real time.
-        data_tests: [not_null]
       - name: session_id
         description: One shopping visit.
       - name: buyer_id

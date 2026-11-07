@@ -3,27 +3,26 @@ version: 2
 models:
   - name: int_order_lines
     description: '{{ doc("int_order_lines") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [order_line_id, order_id, p_id, order_date, country, qty]
+            unique: [order_line_id]
     columns:
       - name: order_line_id
         description: Order and product. Still unique after the joins, so no join multiplied a line.
-        data_tests: [unique, not_null]
       - name: order_id
         description: Order the line belongs to. Never one of the source's copied orders.
-        data_tests: [not_null]
       - name: p_id
         description: Product.
-        data_tests: [not_null]
       - name: buyer_id
         description: Customer who placed the order.
       - name: order_date
         description: Day the order was placed.
-        data_tests: [not_null]
       - name: country
         description: Country of the buyer's default address, Unknown when the buyer has none.
-        data_tests: [not_null]
       - name: qty
         description: Units ordered.
-        data_tests: [not_null]
       - name: price_at_purchase
         description: Unit price paid.
       - name: line_revenue
