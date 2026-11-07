@@ -1,6 +1,4 @@
-# Resource-level access for the five of us. The pipeline runs under our own
-# accounts (no service account can be created), so these are its grants.
-# Project-level bindings are out of reach by design (step 10).
+# Resource-level access for the five of us. The pipeline runs under our own accounts (no service account can be created), so these are its grants. Project-level bindings are out of reach by design (step 10).
 
 locals {
   members = toset([
@@ -33,11 +31,12 @@ resource "google_storage_bucket_iam_member" "bronze_members" {
   member = each.value
 }
 
-# Load bronze tables, build silver and gold with dbt.
+# Load bronze tables, build silver and gold with dbt. toes_warehouse is read-only:
+# step 4 is over and nothing in the pipeline writes it (narrowed in step 10.2).
 resource "google_bigquery_dataset_iam_member" "members" {
   for_each = local.dataset_grants
 
   dataset_id = each.value.dataset
-  role       = "roles/bigquery.dataEditor"
+  role       = each.value.dataset == google_bigquery_dataset.warehouse.dataset_id ? "roles/bigquery.dataViewer" : "roles/bigquery.dataEditor"
   member     = each.value.member
 }
