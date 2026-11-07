@@ -48,3 +48,59 @@ cost, while operations stay flat because the layout writes one file per table
 per load. That is the argument for lesson 3 landing changes instead of full
 copies, and for the lifecycle policy, which moves the older copies to cheaper
 classes.
+
+## L09: labels
+
+So that a line on the bill can be traced to a team, a layer and a way of
+changing it. Four keys, agreed before typing them; a fifth would be one people
+start leaving out.
+
+| Key | Values | Why it exists |
+|---|---|---|
+| `team` | `toes` | Who to ask about a line on the bill. The project is shared by the whole class: without it, our spend and another group's look the same |
+| `environment` | `prod` | This is the pipeline that runs every day. Our personal exercise resources in the same project are `dev`, or unlabelled, and must never be read as part of it |
+| `layer` | `bronze`, `silver`, `gold`, `warehouse`, `state` | Which stage of the pipeline costs: the first question we would ask of any increase |
+| `managed_by` | `terraform`, `dbt`, `hand` | How to change the resource: by a pull request on `infra/terraform/`, by a dbt model, or by hand (and then it must be written down in [infra.md](infra.md)) |
+
+Values follow Google Cloud's rules: lower case, digits, `-` and `_` only.
+
+### How it is applied
+
+Through Terraform, not the console. `team`, `environment` and `managed_by` are
+set once, as `default_labels` in the provider block of
+[`versions.tf`](../infra/terraform/versions.tf), so every resource that accepts
+labels gets them, including any resource added later. Only `layer` differs, and
+each resource in [`main.tf`](../infra/terraform/main.tf) sets it.
+
+| Resource | Labels | How |
+|---|---|---|
+| Bucket `data-engineering-i2-toes-futcn` | `toes` / `prod` / `bronze` / `terraform` | Terraform, applied 2026-11-07 15:15:39 UTC (`0 added, 5 changed, 0 destroyed`, then *No changes*) |
+| Datasets `toes_bronze`, `toes_silver`, `toes_gold`, `toes_warehouse` | `toes` / `prod` / their layer / `terraform` | Terraform, same apply |
+| State bucket `data-engineering-i2-toes-tfstate` | `toes` / `prod` / `state` / `hand` | `gcloud storage buckets update --update-labels`, 2026-11-07 15:18:04 UTC: Terraform cannot manage the bucket that holds its own state ([ADR-0008](adr/0008-remote-state.md)) |
+| The 25 access grants of [`iam.tf`](../infra/terraform/iam.tf) | none | `google_*_iam_member` resources accept no labels. A grant is not billed, so nothing is lost |
+
+### What is already unattributable
+
+**Labels only apply from the moment they are set.** Google Cloud does not
+relabel the past: every cost before 2026-11-07 15:15 UTC carries no label at
+all, from the first landing in bronze (2026-10-20) to the last dbt build. That
+is the whole history of the project.
+
+And labelling every resource still leaves most of our spend unattributed:
+
+- **Queries are billed to the job, not to the dataset they read.** A label on
+  `toes_gold` does not reach the query that scans it. Over the 30 days to
+  2026-11-07, our own jobs (`INFORMATION_SCHEMA.JOBS_BY_USER`, one member's
+  view only) billed **24.1 GiB in 2,186 jobs; none carries `team`**. 1,628 carry
+  `dbt_invocation_id`, which dbt adds to every job: it says which run, not whose.
+  Analysis, our largest unit, is therefore the one we cannot attribute by label.
+- **dbt tables carry an older convention.** Since step 5.2,
+  [`dbt_project.yml`](../transform/dbt_project.yml) labels every table with
+  `owner`, `owner_since`, `managed_by: dbt` and `layer`, but not `team` or
+  `environment`. To align, and to label dbt's jobs too.
+- **Resources we made by hand outside the pipeline**: `toes_ugo_feliz_thomas_warehouse`
+  (L01 dataset, no labels) and each member's exercise buckets and
+  datasets. They are not in Terraform, so they stay unlabelled until someone
+  deletes or adopts them.
+- **What the class shares** (the image registry `dataeng`, the project itself)
+  is not ours to label.
