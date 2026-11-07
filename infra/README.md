@@ -2,6 +2,9 @@
 
 Our Google Cloud resources, declared as code in [`terraform/`](terraform/).
 From step 8 on, changes go through a pull request, not the console.
+Why each resource exists, the drift we caused and caught, and where state lives:
+[docs/infra.md](../docs/infra.md) and [ADR-0008](../docs/adr/0008-remote-state.md).
+This page is the how-to.
 
 ## What Terraform manages
 
@@ -13,7 +16,10 @@ From step 8 on, changes go through a pull request, not the console.
 | Dataset `toes_silver` | `google_bigquery_dataset.silver` | 2026-11-02 |
 | Dataset `toes_gold` | `google_bigquery_dataset.gold` | 2026-11-02 |
 
-They were **imported**, not recreated: the `import` blocks in
+[`iam.tf`](terraform/iam.tf) adds, on top, 25 resource-level grants for the five
+of us (bucket `objectAdmin`, dataset `dataEditor`), created on 2026-11-07.
+
+The bucket and the datasets were **imported**, not recreated: the `import` blocks in
 [`imports.tf`](terraform/imports.tf) adopted them on 2026-11-06
 (`5 imported, 0 added, 0 changed, 0 destroyed`), and the next `terraform plan`
 said *No changes*. Every resource has `prevent_destroy = true`: a `destroy`, or a
