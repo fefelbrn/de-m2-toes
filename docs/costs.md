@@ -48,3 +48,172 @@ cost, while operations stay flat because the layout writes one file per table
 per load. That is the argument for lesson 3 landing changes instead of full
 copies, and for the lifecycle policy, which moves the older copies to cheaper
 classes.
+
+## L09: labels
+
+So that a line on the bill can be traced to a team, a layer and a way of
+changing it. Four keys, agreed before typing them; a fifth would be one people
+start leaving out.
+
+| Key | Values | Why it exists |
+|---|---|---|
+| `team` | `toes` | Who to ask about a line on the bill. The project is shared by the whole class: without it, our spend and another group's look the same |
+| `environment` | `prod` | This is the pipeline that runs every day. A test or a throwaway copy would be `dev`, and must never be read as part of it |
+| `layer` | `bronze`, `silver`, `gold`, `warehouse`, `state` | Which stage of the pipeline costs: the first question we would ask of any increase |
+| `managed_by` | `terraform`, `dbt`, `hand` | How to change the resource: by a pull request on `infra/terraform/`, by a dbt model, or by hand (and then it must be written down in [infra.md](infra.md)) |
+
+Values follow Google Cloud's rules: lower case, digits, `-` and `_` only.
+
+### How it is applied
+
+Through Terraform, not the console. `team`, `environment` and `managed_by` are
+set once, as `default_labels` in the provider block of
+[`versions.tf`](../infra/terraform/versions.tf), so every resource that accepts
+labels gets them, including any resource added later. Only `layer` differs, and
+each resource in [`main.tf`](../infra/terraform/main.tf) sets it.
+
+| Resource | Labels | How |
+|---|---|---|
+| Bucket `data-engineering-i2-toes-futcn` | `toes` / `prod` / `bronze` / `terraform` | Terraform, applied 2026-11-07 15:15:39 UTC (`0 added, 5 changed, 0 destroyed`, then *No changes*) |
+| Datasets `toes_bronze`, `toes_silver`, `toes_gold`, `toes_warehouse` | `toes` / `prod` / their layer / `terraform` | Terraform, same apply |
+| State bucket `data-engineering-i2-toes-tfstate` | `toes` / `prod` / `state` / `hand` | `gcloud storage buckets update --update-labels`, 2026-11-07 15:18:04 UTC: Terraform cannot manage the bucket that holds its own state ([ADR-0008](adr/0008-remote-state.md)) |
+| The 25 access grants of [`iam.tf`](../infra/terraform/iam.tf) | none | `google_*_iam_member` resources accept no labels. A grant is not billed, so nothing is lost |
+
+### What is already unattributable
+
+**Labels only apply from the moment they are set.** Google Cloud does not
+relabel the past: every cost before 2026-11-07 15:15 UTC carries no label at
+all, from the first landing in bronze (2026-10-20) to the last dbt build. That
+is the whole history of the project.
+
+And labelling every resource still leaves most of our spend unattributed:
+
+- **Queries are billed to the job, not to the dataset they read.** A label on
+  `toes_gold` does not reach the query that scans it. Over the 30 days before
+  the labels (to 2026-11-07 15:15 UTC), the jobs that read or wrote our four
+  datasets (`INFORMATION_SCHEMA.JOBS`) billed **16.2 GiB in 1,260 jobs; none
+  carries `team`**. 1,147 carry `dbt_invocation_id`, which dbt adds to every
+  job: it says which run, not whose.
+  Analysis, our largest unit, is therefore the one we cannot attribute by label.
+- **dbt tables carry an older convention.** Since step 5.2,
+  [`dbt_project.yml`](../transform/dbt_project.yml) labels every table with
+  `owner`, `owner_since`, `managed_by: dbt` and `layer`, but not `team` or
+  `environment`. To align, and to label dbt's jobs too.
+- **What the class shares** (the image registry `dataeng`, the project itself)
+  is not ours to label.
+
+## L09: the budget alert
+
+**There is none we can set, and none we can see.** On 2026-11-07,
+`gcloud billing budgets list --billing-account=0192F3-70E18D-2F5B30` was refused
+twice over: our accounts have no access to the billing account that pays for
+`data-engineering-i2`, and the Budget API is not enabled on the project. Budgets
+belong to the billing account, which the teacher holds. We are asking the
+teacher for a threshold on the project and for the name of the person it
+reaches; until the answer comes, **no alert reaches any of us**, and this section says so rather
+than describing a budget we have not seen.
+
+**What a budget does not do: it does not stop anything.** It sends an e-mail when
+spend crosses a threshold, a day or so after the spend, and the project can go
+past 100 % by any amount. The one thing in our pipeline that does stop spend is
+`maximum_bytes_billed: 1073741824` in [`transform/profiles.yml`](../transform/profiles.yml)
+(and the same 1 GiB cap in `warehouse/measure.sh`): BigQuery refuses any dbt
+query that would bill more than 1 GiB, so a runaway query breaks the pipeline
+instead of the bill.
+
+## L09: our largest cost, and its shape
+
+No billing export is visible to our accounts, so we used
+`INFORMATION_SCHEMA.JOBS` (the whole project, region europe-west1), keeping the
+jobs that read or write one of our four datasets. Read on 2026-11-07.
+
+**The largest cost is BigQuery analysis** (SKU: on-demand analysis, billed per
+byte scanned). Over the same 30 days the platform *stores* about 0.18 GiB in
+BigQuery and 0.36 GiB in the bucket (388,046,327 bytes, `gcloud storage du`); it *scanned and was billed* 17.3 GiB.
+
+| Day | Jobs | GiB billed |
+|---|---|---|
+| 2026-10-20 | 63 | 0.90 |
+| 2026-10-23 | 5 | 0.22 |
+| 2026-10-26 | 2 | 0.01 |
+| 2026-10-30 | 34 | 0.42 |
+| 2026-11-02 | 316 | 5.35 |
+| 2026-11-04 | 910 | 10.39 |
+| every other day from 2026-10-09 to 2026-11-06 | 0 | 0 |
+
+**Shape: spikes.** Nothing on 24 days out of 30, then spikes on the days we
+worked: 2026-11-02 (dbt built for the first time) and 2026-11-04 (the Airflow
+week: scheduled runs, the quality-gate drill, a four-day back-fill). The DAG only
+runs while a laptop runs Airflow, so the cost follows our sessions, not the
+calendar. The view returns only the six days with jobs: read as rows, they look
+like six busy days in a row; the table above puts back the 24 empty ones.
+
+**What makes it larger than the data:** BigQuery bills every query at least
+10 MiB. One full `dbt build` (2026-11-04 20:36 UTC) processed 342 MiB and was
+billed 1,020 MiB, three times as much: its 71 test queries read on average 2 MiB
+each, and 67 of them were billed the 10 MiB minimum. The tests were 79 % of a
+build's bill.
+
+Inside the free tier, all of this is probably zero in money; we report units,
+in which the shape shows long before it would on an invoice.
+
+## L09: one optimisation, measured
+
+Three options, from the figures above:
+
+| | Option | Expected | Effort | Chosen? |
+|---|---|---|---|---|
+| **A** | Group the tests: one query per model for all its `not_null` and `unique` checks, instead of one per column and rule | the largest line, test queries, mostly paid at the 10 MiB minimum | medium: a generic test and four `schema.yml` | **yes**: it attacks the largest cost, and the before and after are one query in `JOBS` |
+| **B** | Delete the four untuned baseline tables of step 4 from `toes_warehouse` | 40 % of the dataset's storage | low | **yes**: it attacks the other unit, storage, nobody had read them since 2026-10-30, and the scripts can recreate them |
+| **C** | Build `int_order_lines` incrementally (157 MiB per build, the largest model) | 157 → about 10 MiB per build | high | **no**: [ADR-0007](adr/0007-idempotency.md) chose full rebuilds and set the threshold for going incremental at 1 minute or 10 GB; we are at 157 MiB |
+
+### A · one `row_checks` test per model
+
+| What we measured | MiB billed by one full `dbt build`, from `INFORMATION_SCHEMA.JOBS` by `dbt_invocation_id` |
+|---|---|
+| Before, 2026-11-07 15:36 UTC (`f9097c33`) | **85 jobs, 71 test queries, 389.8 MiB processed, 1,020 MiB billed** |
+| The change | [`tests/generic/row_checks.sql`](../transform/tests/generic/row_checks.sql): every `not_null` and `unique` check of a model in one scan, `countif(col is null)` and `count(col) - count(distinct col)`, one failing row per broken check. 53 tests on 14 models became 14 (commit `85137f1`) |
+| After, 2026-11-07 15:44 UTC (`64541056`), same data | **47 jobs, 33 test queries, 355.2 MiB processed, 753 MiB billed** |
+| Saving | **−267 MiB per build (−26 %)**; on the grouped checks alone, about 440 → 173 MiB (−61 %) |
+
+**The prediction was wrong, and why.** We predicted about 640 MiB, counting
+10 MiB per removed query and 10 MiB per new one. Two things we had not counted:
+the `row_checks` on staging **views** (`stg_orders`, `stg_order_items`) are billed
+20 MiB, because testing a view rereads the bronze tables behind it; and the 19
+tests we did not touch (relationships, accepted values, acceptance tests) are
+now most of the bill, 370 MiB, of which **160 MiB for the seven tests on
+`fct_daily_demand`**. That is the next lever.
+
+**What would have told us we were wrong:** a grouped test that lets through what
+a separate test would have caught. We checked it the same day with the poison
+row of step 7.3 (a line with a null `p_id`): `FAIL 2 row_checks_stg_order_items_…`
+(`p_id` and `order_line_id`), `ERROR=1 SKIP=18`, and `int_order_lines`,
+`dim_date` and `fct_daily_demand` were not rebuilt. The gate still locks
+([orchestration.md](orchestration.md#quality-gate)). The cost we accept: a
+failure now says `row_checks` on a model; the column is in the test's rows, not
+in its name.
+
+**Not yet in the scheduled pipeline.** Both builds ran from our machines. The
+DAG runs the image `toes-dbt:f56c098`, built before the change: the saving
+reaches the daily run once the image is rebuilt from this commit and the DAG
+points at the new tag.
+
+### B · drop the untuned copies in `toes_warehouse`
+
+| What we measured | Size of `toes_warehouse`, from `__TABLES__` |
+|---|---|
+| Before, 2026-11-07 | **11 tables, 247.41 MiB** |
+| The change | `bq rm` of `orders`, `order_items`, `product`, `product_reviews`: the untuned baselines of step 4, each with a tuned twin kept (`orders_p`, `order_items_p`, `product_c`, `product_reviews_c`). Last read 2026-10-30 12:52, by one of us, according to `JOBS` over 180 days; nothing in dbt, the DAG or ingestion reads them |
+| After, 2026-11-07, same query | **7 tables, 149.69 MiB: −97.72 MiB (−39.5 %)** |
+
+**What would tell us we were wrong:** a query failing in the next 30 days with
+`Not found: Table toes_warehouse.order_items` (or one of the other three):
+`JOBS` shows what ran, not what someone meant to run. Within seven days the
+tables come back from time travel; after that, `warehouse/02_native_baseline.sql`
+rebuilds them from bronze. The runbook query that used `order_items` now reads
+`order_items_p`.
+
+**Prices still to read.** The BigQuery pricing page renders its regional prices
+in the browser only, and the Cloud Billing catalog API is not enabled on the
+project, so the price per TiB scanned and per GiB-month stored for europe-west1
+is to be read by hand and dated in the ledger (step 9.3).

@@ -3,34 +3,44 @@ version: 2
 models:
   - name: dim_product
     description: '{{ doc("dim_product") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [p_id, category_id, category_name]
+            unique: [p_id]
     columns:
       - name: p_id
         description: Product identifier.
-        data_tests: [unique, not_null]
       - name: p_name
         description: Product name.
       - name: category_id
         description: Category identifier.
-        data_tests: [not_null]
       - name: category_name
         description: All Beauty or Premium Beauty, from the categories seed.
-        data_tests: [not_null]
       - name: list_price
         description: Current list price (not the price paid, which is on the fact).
 
   - name: dim_country
     description: '{{ doc("dim_country") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [country]
+            unique: [country]
     columns:
       - name: country
         description: Country name, or Unknown.
-        data_tests: [unique, not_null]
 
   - name: dim_date
     description: '{{ doc("dim_date") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [date_day]
+            unique: [date_day]
     columns:
       - name: date_day
         description: The day.
-        data_tests: [unique, not_null]
       - name: year
         description: Calendar year.
       - name: quarter
@@ -48,11 +58,14 @@ models:
 
   - name: fct_daily_demand
     description: '{{ doc("fct_daily_demand") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [order_date, p_id, country, units_sold, order_lines]
     columns:
       - name: order_date
         description: Day of the orders.
         data_tests:
-          - not_null
           - relationships:
               arguments:
                 to: ref('dim_date')
@@ -60,7 +73,6 @@ models:
       - name: p_id
         description: Product.
         data_tests:
-          - not_null
           - relationships:
               arguments:
                 to: ref('dim_product')
@@ -68,16 +80,13 @@ models:
       - name: country
         description: Country of the buyers' default address, or Unknown.
         data_tests:
-          - not_null
           - relationships:
               arguments:
                 to: ref('dim_country')
                 field: country
       - name: units_sold
         description: Sum of qty over the day's order lines.
-        data_tests: [not_null]
       - name: revenue
         description: Sum of qty × price paid, rounded to the cent.
       - name: order_lines
         description: Number of order lines.
-        data_tests: [not_null]

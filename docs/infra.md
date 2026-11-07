@@ -30,7 +30,6 @@ turn into destroy-and-create, fails at plan time instead of emptying bronze.
 | Project-level IAM bindings | Our project does not grant the role that sets them, by design (lesson 10). The project-wide defaults stay: every editor of `data-engineering-i2`, the whole class, can still write to our bucket and datasets. The named grants above are what lets step 10 remove those defaults without locking us out. |
 | The access entries already on each dataset | Left out of `google_bigquery_dataset` on purpose, so Terraform keeps them. Import showed that each dataset has `fluberne@albertschool.com` as `OWNER`, beside the project groups: one person owns our data. For step 10. |
 | The `toes` image registry planned in step 6.3 | It does not exist: we cannot create a registry, and the request to the teacher has not been sent. Our images live in the class registry `dataeng`, which is not ours to declare. |
-| `toes_ugo_feliz_thomas_warehouse` | A dataset from the L01 exercise, older than the others; nothing in the pipeline reads it. |
 
 ## A drift we caused and caught
 
@@ -114,7 +113,7 @@ incident's remedy with nobody noticing; an untidy configuration is the smaller
 harm. The rule we keep: whoever touches the console during an incident opens
 the pull request the same day.
 
-What the drift taught us, and lesson 8's exercise had shown first: Terraform only
+What the drift taught us: Terraform only
 sees what the code describes. A label added by hand to the bucket leaves the plan
 empty, because our code declares no labels (it shows only under
 `terraform plan -refresh-only`). The same holds for the dataset access entries

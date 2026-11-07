@@ -35,8 +35,6 @@ rename that Terraform would treat as destroy-and-create, fails at plan time.
 - **No service account.** The brief asks for one to be imported; none exists,
   and we cannot create one (`iam.serviceAccounts.create` is denied, see
   [`iam.md`](iam.md)) nor list them (`iam.serviceAccounts.list` is denied).
-- **`toes_ugo_feliz_thomas_warehouse`** is left out: it is an L01 exercise
-  dataset, older than the others, and nothing in the pipeline reads it.
 - **Dataset access entries** are left out of the code on purpose, so Terraform
   keeps the current ones. Import showed that each dataset has
   `fluberne@albertschool.com` as `OWNER`, beside the project groups: one
