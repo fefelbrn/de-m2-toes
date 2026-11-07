@@ -7,23 +7,23 @@ one decision they did not choose.
 
 ## Who claims which decision
 
-The rule: at least two each, and nobody claims one they wrote alone. Nine ADRs
-have a single author (Féliz), so Féliz claims the one written by all five (0001)
-and 0006, which Ugo writes. *Proposed; each member confirms by a commit that
-adds their name to the `Claimed by` line of their two ADRs.*
+The rule: at least two each, and nobody claims one they wrote alone. Every ADR
+has at least two authors (the `Author` line of each), so no claim below is of a
+decision its claimer wrote alone. *Each member confirms by a commit that adds
+their name to the `Claimed by` line of their two ADRs.*
 
 | ADR | Decision | Written by | Claimed by |
 |---|---|---|---|
 | [0001](adr/0001-target-architecture.md) | Two tiers: files in Cloud Storage, modelled layers in BigQuery | the five of us | Féliz |
-| [0002](adr/0002-bronze-layout.md) | Bronze as zstd Parquet, all strings, by ingest date | Féliz | Thomas |
-| [0003](adr/0003-ingestion-modes.md) | Id cursor for the database, Kafka consumer for the clickstream, at least once | Féliz | Ugo |
-| [0004](adr/0004-warehouse-pricing.md) | On-demand pricing, capped per query | Féliz | Nicolas |
-| [0005](adr/0005-materialisations.md) | Views in staging, tables from the joins up, nothing incremental | Féliz | Côme |
-| 0006 | Images tagged with the commit, retention (to write: Ugo) | Ugo | Féliz |
-| [0007](adr/0007-idempotency.md) | Reruns replace, never append | Féliz | Thomas |
-| [0008](adr/0008-remote-state.md) | Terraform state in our own versioned bucket | Féliz | Ugo |
-| [0009](adr/0009-cost-attribution.md) | Spend attributed by labels set through Terraform | Féliz | Nicolas |
-| [0010](adr/0010-data-classification.md) | Access by column class, policy tags, gold free of personal columns | Féliz | Côme |
+| [0002](adr/0002-bronze-layout.md) | Bronze as zstd Parquet, all strings, by ingest date | Féliz, Ugo | Thomas |
+| [0003](adr/0003-ingestion-modes.md) | Id cursor for the database, Kafka consumer for the clickstream, at least once | Féliz, Nicolas, Ugo | Ugo |
+| [0004](adr/0004-warehouse-pricing.md) | On-demand pricing, capped per query | Féliz, Côme, Nicolas | Nicolas |
+| [0005](adr/0005-materialisations.md) | Views in staging, tables from the joins up, nothing incremental | Féliz, Côme, Thomas | Côme |
+| [0006](adr/0006-image-tags.md) | Images tagged with the commit, the class registry, keep the running tag and the one before | Ugo, Féliz | Féliz |
+| [0007](adr/0007-idempotency.md) | Reruns replace, never append | Féliz, Ugo | Thomas |
+| [0008](adr/0008-remote-state.md) | Terraform state in our own versioned bucket | Féliz, Côme, Nicolas | Ugo |
+| [0009](adr/0009-cost-attribution.md) | Spend attributed by labels set through Terraform | Féliz, Nicolas, Côme | Nicolas |
+| [0010](adr/0010-data-classification.md) | Access by column class, policy tags, gold free of personal columns | Féliz, Thomas | Côme |
 
 ## The three answers, per decision
 
@@ -71,9 +71,10 @@ as the last build, and every build rebuilds everything. *Changes our mind:*
 incremental on `order_id`, and define what "new" means for an order whose copy
 arrives later.
 
-**0006 · Image tags.** *To fill once Ugo writes the ADR.* What we know from 6.3:
-tag = the git commit (`f56c098`), digest recorded beside it, instead of `latest`
-or semantic versions; images in the class registry `dataeng`. *Costs:* we can
+**0006 · Image tags.** Tag = the git commit (`f56c098`), digest recorded beside
+it, instead of `latest`, a date or a semantic version; images in the class
+registry `dataeng`, instead of Docker Hub or a registry of our own (denied).
+Rollback: pull the previous tag, check its digest, revert the DAG line, clear the day. *Costs:* we can
 push but not delete, so retention is a policy we cannot apply; the images are our
 largest stored resource (0.91 GiB, ledger 9.3). *Changes our mind:* a registry
 of our own, with a cleanup policy keeping the last N tags.

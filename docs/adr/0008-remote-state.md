@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-07
-- **Author:** Féliz Luberne
+- **Author:** Féliz Luberne, Côme Bonneviale, Nicolas Gilhodes
 - **Lesson:** L08
 
 ## Context

@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-04
-- **Author:** Féliz Luberne
+- **Author:** Féliz Luberne, Ugo Zanchi
 - **Lesson:** L07
 
 ## Context

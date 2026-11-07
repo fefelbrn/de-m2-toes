@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-07
-- **Author:** Féliz Luberne
+- **Author:** Féliz Luberne, Thomas Alaph
 - **Lesson:** L10
 
 ## Context
