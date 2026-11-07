@@ -3,8 +3,8 @@
 Who may read what in our warehouse, and why. Every column of the four datasets
 (`toes_bronze`, `toes_silver`, `toes_gold`, `toes_warehouse`) has a class and an
 owner below; the access matrix says what each role may do with each class.
-Columns read from `INFORMATION_SCHEMA.COLUMNS` on 2026-11-07: 31 tables and
-views, every column listed.
+Columns read from `INFORMATION_SCHEMA.COLUMNS` on 2026-11-07: 32 tables and
+views, every column listed (`fct_order_items` added on 2026-11-07).
 
 ## Classes
 
@@ -79,7 +79,7 @@ a file:
 | `bronze/postgres/customer/` (Airbyte) | `email`, `fname`, `lname`, `phone` | **pii.contact** |
 | | `c_id` | pii.pseudonym |
 | `bronze/postgres/payment_details/` (Airbyte) | `billing_address` | **pii.contact** |
-| | `expiry_date` | **pii.contact**: card data, which the data dictionary calls *secret* and says was never ingested; it was, by Airbyte in step 3.1 |
+| | `expiry_date` | **pii.contact**: card data, landed by Airbyte in step 3.1; the data dictionary said "not landed" until 2026-11-07 and now says which columns are in bronze |
 | `bronze/postgres/{customer_shipping,shipping_details,orders,order_items,review,product_reviews,product}/` | as their tables above | as above |
 | `bronze/{buyer,cart,wishlist_item,returns,subscription,customer_payment}/` (step 2 export) | `buyer_id`, `c_id` | pii.pseudonym; the other columns internal |
 | `bronze/{payment,shipment,cart_items,review_images,seller_reviews}/` | keys to orders, reviews, carts; `review_img` (a URL) | internal |
@@ -118,12 +118,14 @@ Staging dropped the contact columns: `stg_shipping_details` keeps only
 
 ## Gold: `toes_gold` (what analysts and the ML team read)
 
-No personal column reaches gold: the fact is aggregated by day, product and
-country, and `buyer_id` stops in `int_order_lines`.
+No personal column reaches gold: `fct_daily_demand` is aggregated by day,
+product and country, `fct_order_items` keeps one row per order line without the
+buyer, and `buyer_id` stops in `int_order_lines`.
 
 | Table | Column | Class | Why |
 |---|---|---|---|
 | `fct_daily_demand` | `order_date`, `country`, `units_sold`, `revenue`, `order_lines` | internal | Aggregates; the smallest cell is one product, one country, one day |
+| `fct_order_items` | `order_date`, `country`, `qty`, `price_at_purchase`, `line_revenue` | internal | One row per order line, without `buyer_id`: an order reaches a person only through silver (added 2026-11-07) |
 | `dim_product` | `p_name`, `list_price` | public | |
 | `dim_country` | `country` | internal | |
 | `dim_date` | `date_day`, `year`, `quarter`, `month`, `month_name`, `iso_week`, `day_name`, `is_weekend` | public | A calendar |
@@ -165,7 +167,7 @@ Three roles. `read` means select the column; nobody but the pipeline writes.
 |---|---|---|---|---|---|---|
 | **Analyst** | the shop's analysts (none has an account yet) | read | read | no | no | no |
 | **ML service account** | the ML team's job reading `fct_daily_demand` (does not exist yet: we cannot create service accounts) | read | read | no | no | no |
-| **Engineer** | the five of us, `user:…@albertschool.com` | read | read | read | read | read |
+| **Engineer** | the five of us | read | read | read | read | read |
 
 The pipeline runs under the engineers' own accounts (no service account can be
 created), so it has the engineer's column.
@@ -257,7 +259,7 @@ We are asking a member whose account may differ, and the teacher, to run
 | Analysts and the ML account cannot read `pii.pseudonym` and `unclassified` | Tags exist and would refuse them, but nobody in the project is refused today | Fine-Grained Reader is granted at project level; removing it needs `resourcemanager.projects.setIamPolicy`, which we do not have. No analyst or ML account exists to test with, and we cannot create service accounts |
 | Nobody but engineers reads `pii.contact` (`shipping_details.phone`, address columns) | Nothing | The bronze tables are plain external tables; policy tags need BigLake tables, which need a BigQuery connection and its service account, which we cannot create. The files in the bucket are readable by every project editor anyway |
 | `unclassified` and `pii.pseudonym` are protected wherever they appear | Two columns in `toes_warehouse` only | The others are in bronze (external) or in silver views (a view's columns take the policy of the table underneath, which is external). `int_order_lines.buyer_id` is the next one: dbt recreates the table on every build, so the tag must be set in dbt (`policy_tags` on the column, with `persist_docs`), not with `bq update` |
-| Engineers write silver and gold; nobody writes the warehouse | Our named grants say so | Every editor of the project (the class) keeps `WRITER` on every dataset through `projectWriters`, and `fluberne@albertschool.com` stays `OWNER` of each dataset from creating it; neither is ours to remove |
+| Engineers write silver and gold; nobody writes the warehouse | Our named grants say so | Every editor of the project (the class) keeps `WRITER` on every dataset through `projectWriters`, and Féliz's account stays `OWNER` of each dataset from creating it; neither is ours to remove |
 | Audit: who read which column | Who read which table, from `INFORMATION_SCHEMA.JOBS` | Data Access audit logs need `logging.privateLogEntries.list` |
 
 What would close most of them is one change we cannot make ourselves: the

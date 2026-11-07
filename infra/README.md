@@ -37,7 +37,7 @@ rename that Terraform would treat as destroy-and-create, fails at plan time.
   [`iam.md`](iam.md)) nor list them (`iam.serviceAccounts.list` is denied).
 - **Dataset access entries** are left out of the code on purpose, so Terraform
   keeps the current ones. Import showed that each dataset has
-  `fluberne@albertschool.com` as `OWNER`, beside the project groups: one
+  Féliz's account as `OWNER`, beside the project groups: one
   person owns our data. Step 10 manages access in code.
 
 ## Working with it

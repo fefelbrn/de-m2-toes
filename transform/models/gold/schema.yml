@@ -90,3 +90,43 @@ models:
         description: Sum of qty × price paid, rounded to the cent.
       - name: order_lines
         description: Number of order lines.
+
+  - name: fct_order_items
+    description: '{{ doc("fct_order_items") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [order_line_id, order_id, order_date, p_id, country, qty]
+            unique: [order_line_id]
+    columns:
+      - name: order_line_id
+        description: Order and product, the line's key and the grain.
+      - name: order_id
+        description: Order the line belongs to.
+      - name: order_date
+        description: Day the order was placed.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: p_id
+        description: Product.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: p_id
+      - name: country
+        description: Country of the buyer's default address, or Unknown.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_country')
+                field: country
+      - name: qty
+        description: Units ordered.
+      - name: price_at_purchase
+        description: Unit price paid.
+      - name: line_revenue
+        description: qty × price_at_purchase.

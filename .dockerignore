@@ -1,0 +1,40 @@
+# Read by any build whose context is the repository root, including a careless
+# `docker build .` written in a hurry: secrets and local state never enter an image.
+# Each image builds from its own folder (ingestion/, transform/), whose own
+# .dockerignore lets back in only the files that image needs.
+
+# Secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*-key.json
+*credentials*.json
+service-account*.json
+
+# Local environments and caches
+.venv/
+**/.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# State and local data
+.git/
+.terraform/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+data/
+legacy_csv/
+*.parquet
+
+# Written by dbt and Airflow on each machine
+transform/target/
+transform/dbt_packages/
+transform/logs/
+orchestration/logs/
