@@ -28,7 +28,7 @@ turn into destroy-and-create, fails at plan time instead of emptying bronze.
 |---|---|
 | A service account | The brief expects the one from lesson 2. There is none: our accounts are denied `iam.serviceAccounts.create` and even `iam.serviceAccounts.list`, so nothing could be imported ([infra/iam.md](../infra/iam.md)). The pipeline runs on our personal credentials instead, hence the 25 member grants above. |
 | Project-level IAM bindings | Our project does not grant the role that sets them, by design (lesson 10). The project-wide defaults stay: every editor of `data-engineering-i2`, the whole class, can still write to our bucket and datasets. The named grants above are what lets step 10 remove those defaults without locking us out. |
-| The access entries already on each dataset | Left out of `google_bigquery_dataset` on purpose, so Terraform keeps them. Import showed that each dataset has `fluberne@albertschool.com` as `OWNER`, beside the project groups: one person owns our data. For step 10. |
+| The access entries already on each dataset | Left out of `google_bigquery_dataset` on purpose, so Terraform keeps them. Import showed that each dataset has Féliz's account as `OWNER`, beside the project groups: one person owns our data. For step 10. |
 | The `toes` image registry planned in step 6.3 | It does not exist: we cannot create a registry, and the request to the teacher has not been sent. Our images live in the class registry `dataeng`, which is not ours to declare. |
 
 ## A drift we caused and caught

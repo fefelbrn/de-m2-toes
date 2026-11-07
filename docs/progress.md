@@ -26,7 +26,7 @@ Two rules apply to every step and are not issues of their own: the work reaches 
 
 - [ ] Rename to `de-m2-toes`: the brief asks for lower case. Before the mail, never after.
 - [ ] Nicolas, Côme and the teacher (Charlestng) accept their invitation (expires after seven days).
-- [ ] Mail to charlestanguypro@gmail.com, subject `MSA-DAT09-02 | L01-REPO | <cohort> | <group>`, with the repo address and the five names.
+- [ ] Mail to the teacher, subject `MSA-DAT09-02 | L01-REPO | <cohort> | <group>`, with the repo address and the five names.
 
 **1.3 ⬜**
 
@@ -142,7 +142,7 @@ Digests:
 
 Tags:
 - europe-west1-docker.pkg.dev/data-engineering-i2/dataeng/toes-ingestion:e0f52c1
-ERROR: (gcloud.artifacts.docker.images.delete) PERMISSION_DENIED: Permission 'artifactregistry.tags.delete' denied on resource '//artifactregistry.googleapis.com/projects/data-engineering-i2/locations/europe-west1/repositories/dataeng/packages/toes-ingestion/tags/e0f52c1' (or it may not exist). [...] This command is authenticated as fluberne@albertschool.com which is the active account specified by the [core/account] property.
+ERROR: (gcloud.artifacts.docker.images.delete) PERMISSION_DENIED: Permission 'artifactregistry.tags.delete' denied on resource '//artifactregistry.googleapis.com/projects/data-engineering-i2/locations/europe-west1/repositories/dataeng/packages/toes-ingestion/tags/e0f52c1' (or it may not exist). [...] This command is authenticated as <Féliz's account> which is the active account specified by the [core/account] property.
     permission: artifactregistry.tags.delete
   reason: IAM_PERMISSION_DENIED
 exit code 1

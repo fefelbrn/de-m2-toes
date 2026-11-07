@@ -18,23 +18,33 @@ The *intended type* column is what silver will cast it to.
 
 `unnamed_0` is the export's unnamed index column, kept and given a name.
 
-## Not landed: tables holding secrets
+## Tables holding secrets: what is landed and what is not
 
-| Table | Column | Intended type | Meaning | Personal data |
-|---|---|---|---|---|
-| `customer` | `c_id` | string | Customer identifier | Pseudonymous |
-| | `fname`, `lname` | string | First and last name | Yes |
-| | `phone` | string | Phone number | Yes |
-| | `email` | string | Email address | Yes |
-| | `pwd` | string | Account password | **Secret** |
-| `payment_details` | `payment_id` | integer | Payment method identifier | Pseudonymous |
-| | `card_no` | string | Card number | **Secret** |
-| | `cvv` | string | Card security code | **Secret** |
-| | `expiry_date` | string | Card expiry date | Yes (card data) |
-| | `billing_address` | string | Billing address | Yes |
+The step 2 export left both tables out. **Airbyte (issue 3.1) lands both**, with
+the secret columns deselected in the connection: what is in bronze is the rest,
+under `bronze/postgres/customer/` and `bronze/postgres/payment_details/`. No
+external table reads them. This section said "not landed" until 2026-11-07,
+when the erasure test of step 10.3 found the files
+([governance.md](governance.md#files-no-table-reads)).
 
-Both stay at the source. Lesson 3's extraction reads `customer` without `pwd`,
-and `payment_details` without `card_no` and `cvv`.
+| Table | Column | Intended type | Meaning | Personal data | In bronze? |
+|---|---|---|---|---|---|
+| `customer` | `c_id` | string | Customer identifier | Pseudonymous | Yes, Airbyte |
+| | `fname`, `lname` | string | First and last name | Yes | **Yes, Airbyte** |
+| | `phone` | string | Phone number | Yes | **Yes, Airbyte** |
+| | `email` | string | Email address | Yes | **Yes, Airbyte** |
+| | `pwd` | string | Account password | **Secret** | No: deselected in Airbyte |
+| `payment_details` | `payment_id` | integer | Payment method identifier | Pseudonymous | Yes, Airbyte |
+| | `card_no` | string | Card number | **Secret** | No: deselected in Airbyte |
+| | `cvv` | string | Card security code | **Secret** | No: deselected in Airbyte |
+| | `expiry_date` | string | Card expiry date | Yes (card data) | **Yes, Airbyte** |
+| | `billing_address` | string | Billing address | Yes | **Yes, Airbyte** |
+
+So no secret reaches bronze (`pwd`, `card_no`, `cvv`: evidence in
+[ingestion/airbyte/](../ingestion/airbyte/)), but names, e-mail addresses, phone
+numbers, card expiry dates and billing addresses do. They are classified
+`pii.contact` in [governance.md](governance.md), and found and erased by
+[runbooks/erasure.md](runbooks/erasure.md).
 
 ## Orders and payments
 

@@ -38,26 +38,77 @@ Around it: ingestion jobs (batch, clickstream, CDC), Docker images, an Airflow D
 
 ## Install
 
-What a member needs on a laptop, from scratch:
+### Run the pipeline's jobs, with Docker and nothing else
+
+On a machine that has only Docker (Desktop on a Mac or Windows), and a Google
+account of the school with access to the project. Everything else, `gcloud`
+included, comes in a container.
+
+```bash
+# 1. Log in to Google inside a container; the login is kept in a Docker volume.
+GCLOUD="docker run --rm -it -v toes-gcloud:/root/.config/gcloud gcr.io/google.com/cloudsdktool/google-cloud-cli:slim"
+$GCLOUD gcloud auth login --no-launch-browser                      # open the link it prints, paste the code back
+$GCLOUD gcloud auth application-default login --no-launch-browser  # same, for the jobs
+
+# 2. Copy the jobs' login out of the volume, so the jobs can mount it read-only.
+mkdir -p ~/.config/toes
+docker run --rm -v toes-gcloud:/root/.config/gcloud gcr.io/google.com/cloudsdktool/google-cloud-cli:slim \
+  cat /root/.config/gcloud/application_default_credentials.json > ~/.config/toes/adc.json
+
+# 3. Let Docker pull from our registry with that login.
+docker run --rm -v toes-gcloud:/root/.config/gcloud gcr.io/google.com/cloudsdktool/google-cloud-cli:slim \
+  gcloud auth print-access-token \
+  | docker login -u oauth2accesstoken --password-stdin https://europe-west1-docker.pkg.dev
+
+# 4. Pull the image the DAG runs, by its tag, and run it: rebuilds silver and gold, runs every test.
+REG=europe-west1-docker.pkg.dev/data-engineering-i2/dataeng
+docker pull $REG/toes-dbt:f56c098
+docker run --rm --platform linux/amd64 \
+  -v ~/.config/toes/adc.json:/creds/adc.json:ro -e GOOGLE_APPLICATION_CREDENTIALS=/creds/adc.json \
+  $REG/toes-dbt:f56c098 build
+```
+
+What you should see: the pull ends with
+`Digest: sha256:efb288d1fa9b55506a42abd2254209e02b81076badf770b704486d01dc433697`
+(the digest recorded at the push, [docs/reproduce.md](docs/reproduce.md)), and the
+run ends with `Done. PASS=… ERROR=0`. The ingestion image runs the same way
+(`toes-ingestion:f56c098`, see [ingestion/README.md](ingestion/README.md)); it also
+needs the shop's database, which the course's simulator provides.
+
+No key file anywhere: the jobs run with your own Google login, mounted read-only;
+the images run as a non-root user and hold no secret.
+
+### Work on the code
+
+For changing the jobs, the dbt models, the DAG or the Terraform, on top of Docker:
 
 | Tool | Version we use | For |
 |---|---|---|
-| Docker Desktop | 29.7 | Building and running the job images |
+| Docker Desktop | 29.7 | Building and running the job images, Airflow |
 | Google Cloud CLI (`gcloud`) | any recent | Logging in to BigQuery, Cloud Storage and the image registry |
 | Python | 3.13 | Running the jobs and dbt outside Docker |
+| Terraform | 1.17 | `infra/terraform/` |
 | git, GitHub CLI (`gh`) | any recent | Branches, pull requests |
 
 ```bash
 git clone https://github.com/fefelbrn/de-M2-toes.git && cd de-M2-toes
 gcloud auth login                                    # your account, for the CLI and docker push
-gcloud auth application-default login                # your account, for Python and dbt
+gcloud auth application-default login                # your account, for Python, dbt and Terraform
 gcloud auth configure-docker europe-west1-docker.pkg.dev
 cp .env.example .env                                 # then fill it in; never committed
 python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r ingestion/requirements.txt -r transform/requirements.txt
 ```
 
-Nobody uses a key file: every tool runs with its member's own Google login. The jobs also ship as Docker images, `toes-ingestion` and `toes-dbt`: how to rebuild them to the same digest is in [docs/reproduce.md](docs/reproduce.md).
+The jobs ship as Docker images, `toes-ingestion` and `toes-dbt`: how to rebuild
+them to the same digest is in [docs/reproduce.md](docs/reproduce.md). Running the
+whole platform (the shop simulator, Airflow, Terraform) is in
+[presentation/02-lancer-le-projet.md](presentation/02-lancer-le-projet.md).
+
+Where the brief's paths differ from ours: gold models are in
+`transform/models/gold/` (not `marts/`), sources in
+`transform/models/staging/_sources.yml`, acceptance criteria and lineage in
+`docs/model/`.
 
 ## Layout
 
