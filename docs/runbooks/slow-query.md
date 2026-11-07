@@ -49,7 +49,7 @@ Rules in or out: a grain that no longer matches the data's size.
 
 Open the slow job → **Execution details**. The first stage (`S00: Input`) shows **Records read**; the last one shows **Records written**. Compare both with the fast run.
 
-- **Rows in far up for the same query:** more data arrived than expected, often a duplicated load (an Airbyte stream reset reloads a whole table; see [ingestion-failure-modes.md](../ingestion-failure-modes.md)). Check with `SELECT ingest_date, COUNT(*) FROM toes_warehouse.order_items GROUP BY 1`.
+- **Rows in far up for the same query:** more data arrived than expected, often a duplicated load (an Airbyte stream reset reloads a whole table; see [ingestion-failure-modes.md](../ingestion-failure-modes.md)). Check with `SELECT ingest_date, COUNT(*) FROM toes_warehouse.order_items_p GROUP BY 1`.
 - **Rows out far up for the same rows in:** a join now multiplies rows. A key that used to be unique is not any more (an order read twice by Airbyte joins its lines twice). Find the duplicated key with `GROUP BY key HAVING COUNT(*) > 1`.
 - **Same counts:** go on.
 

@@ -3,6 +3,11 @@ version: 2
 seeds:
   - name: categories
     description: '{{ doc("seed_categories") }}'
+    data_tests:
+      - row_checks:
+          arguments:
+            not_null: [category_id, category_name]
+            unique: [category_id, category_name]
     config:
       column_types:
         category_id: int64
@@ -11,9 +16,7 @@ seeds:
     columns:
       - name: category_id
         description: Category identifier, as in product.category_id.
-        data_tests: [unique, not_null]
       - name: category_name
         description: Category name.
-        data_tests: [unique, not_null]
       - name: category_desc
         description: Short description from the source.

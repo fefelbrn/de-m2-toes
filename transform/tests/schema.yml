@@ -5,3 +5,7 @@ data_tests:
     description: '{{ doc("assert_fct_daily_demand_grain") }}'
   - name: assert_fct_daily_demand_no_fan_out
     description: '{{ doc("assert_fct_daily_demand_no_fan_out") }}'
+
+macros:
+  - name: test_row_checks
+    description: '{{ doc("row_checks") }}'

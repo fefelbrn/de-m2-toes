@@ -66,6 +66,8 @@ The gate is dbt's tests, run by the scheduler. Fired on 2026-11-04 with [`orches
 
 **With `dbt run` then `dbt test`, the gate was an alarm, not a lock**: dbt publishes every table first and tests after, so the poison row was in gold before any test ran. The DAG now runs one `dbt build`, which tests each model right after building it and skips everything downstream of a failure.
 
+**Rerun on 2026-11-07, after step 9.2 grouped the `not_null` and `unique` tests into one `row_checks` per model** ([costs.md](costs.md#l09-one-optimisation-measured)), to check the grouping lets nothing through: same poison row, local `dbt build`. `FAIL 2 row_checks_stg_order_items_…` (two checks: `p_id` and `order_line_id`), `ERROR=1 SKIP=18`; the poisoned build rebuilt only `dim_product` and `dim_country`, which do not read order lines; `int_order_lines`, `dim_date` and `fct_daily_demand` were skipped. The lock holds. Poison removed, clean build: `PASS=46 WARN=1`.
+
 **What the lock does not cover:** `stg_order_items` is a view, so the poison row was visible in silver during both states; the lock protects what is built after the test, not the model the test is on. Analysts and the ML team read gold only.
 
 ## Back-fill

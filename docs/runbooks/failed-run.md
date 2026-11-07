@@ -73,7 +73,7 @@ From our own first week of runs, most likely first.
 
 ### C · A test caught bad data
 
-- **Symptom:** `dbt_build` red, `Done. PASS=… ERROR=2 SKIP=29`, with `FAIL 1 not_null_…`, `unique_…` or `relationships_…` lines. Gold was not rebuilt.
+- **Symptom:** `dbt_build` red, `Done. PASS=… ERROR=1 SKIP=18`, with a `FAIL n row_checks_<model>_…` line (or `relationships_…`, `accepted_values_…`, `ac…`). Gold was not rebuilt. Since step 9.2 every `not_null` and `unique` check of a model is one `row_checks` test: `FAIL 2` means two of its checks failed, and its rows name them (`not_null__p_id`).
 - **Why:** a row in bronze breaks a test: a null key, a duplicate the dedup did not catch, an orphan. In the drill it was a line with a null `p_id`.
 - **Fix:** find the row with the test's SQL (`dbt test --select <test> --store-failures`, or copy the compiled query from the log into BigQuery). If it came from the source, it is the source's to fix; if it came from a file someone added to bronze, remove that file. Then rerun. **Do not rerun before**: the same data fails the same test, and opens another issue.
 
