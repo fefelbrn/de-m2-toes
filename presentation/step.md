@@ -141,10 +141,10 @@ correcteur les trouve.
 | # | Livrable | Où | État |
 |---|---|---|---|
 | 1 | Un Dockerfile par job, épinglé **aux deux bouts** (image de base exacte, dépendances exactes) | `ingestion/`, `transform/` | ✅ base par empreinte, `requirements.lock` |
-| 2 | Un `.dockerignore` excluant `.env` et le virtualenv, **à la racine du repo**, avant le premier build | racine | 🟡 **seulement dans `ingestion/` et `transform/`** |
+| 2 | Un `.dockerignore` excluant `.env` et le virtualenv, **à la racine du repo**, avant le premier build | racine | ✅ `.dockerignore` à la racine (`.env`, `.venv`, clés, state, données), en plus de ceux de `ingestion/` et `transform/` |
 | 3 | Les deux images poussées, taguées date ou commit, **jamais `latest`** | Artifact Registry `dataeng` | ✅ tag = commit |
-| 4 | Reproduction depuis rien, **en transcription** : un run et son résultat, `docker rmi`, `docker images` qui ne la montre plus, pull par tag, nouveau run identique, **empreintes du push et du pull côte à côte** | `docs/reproduce.md` | 🟡 reconstruction à l'identique prouvée ; la séquence complète rmi → pull → run → même résultat est à compléter |
-| 5 | Notes d'installation pour une machine vide : **supposer Docker et rien d'autre** ; les faire tester par quelqu'un d'un autre groupe | `README.md` | 🟡 notre README suppose aussi Python, gcloud |
+| 4 | Reproduction depuis rien, **en transcription** : un run et son résultat, `docker rmi`, `docker images` qui ne la montre plus, pull par tag, nouveau run identique, **empreintes du push et du pull côte à côte** | `docs/reproduce.md` | ✅ transcription du 2026-11-07 sur `toes-dbt:f56c098` : run (208 216 lignes), `docker rmi`, `docker images` sans elle, pull par tag, nouveau run identique ; empreinte du push, du registre et du pull côte à côte (`sha256:efb288d1…`) |
+| 5 | Notes d'installation pour une machine vide : **supposer Docker et rien d'autre** ; les faire tester par quelqu'un d'un autre groupe | `README.md` | 🟡 section « with Docker and nothing else » écrite (gcloud dans un conteneur, connexion au registre, pull et run) ; **reste : la faire tester par quelqu'un d'un autre groupe** |
 | 6 | ADR des tags : quoi dans un tag, quel registre et pourquoi, **les commandes exactes de retour arrière**, ce qui ferait changer | `docs/adr/0006-image-tags.md` | ✅ écrit (Ugo et Féliz) : tag = commit, registre `dataeng`, 4 commandes de retour arrière, ce qui ferait changer |
 | 7 | Politique de rétention **et la preuve qu'elle a été appliquée** (la commande de suppression et sa sortie) | même ADR | 🟡 politique écrite dans l'ADR-0006 (garder le tag qui tourne et le précédent) ; suppression de `e0f52c1` tentée et refusée (`tags.delete`), sortie dans `progress.md` |
 

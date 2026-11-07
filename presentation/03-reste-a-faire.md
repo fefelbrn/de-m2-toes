@@ -33,9 +33,9 @@ et dans le repo, contre les 11 consignes (détail livrable par livrable : [step.
 
 | # | Quoi | Étape |
 |---|---|---|
-| 15 | `docs/reproduce.md` : la transcription complète (run, `docker rmi`, `docker images`, pull par tag, relance, empreintes push/pull côte à côte) | 6.2 |
-| 16 | Un `.dockerignore` à la racine (exclut `.env`, `.venv`) ; il n'existe que dans `ingestion/` et `transform/` | 6.1–6.2 |
-| 17 | Le README : installation qui suppose Docker seulement | 6.2 |
+| 15 | ~~Transcription de la reproduction~~ **faite** le 2026-11-07 dans `docs/reproduce.md` (rmi, pull par tag, même résultat, empreintes côte à côte) | 6.2 |
+| 16 | ~~`.dockerignore` à la racine~~ **ajouté** | 6.1–6.2 |
+| 17 | README : installation « Docker et rien d'autre » **écrite** ; reste à la faire tester par quelqu'un d'un autre groupe | 6.2 |
 | 18 | 6.3 toujours 🟡 : la suppression d'image n'a jamais pu être faite (`tags.delete` refusé) ; demande au prof non envoyée | 6.3 |
 | 19 | Le venv cassé par le déplacement du dossier : le noter dans le runbook | 7.4 |
 
