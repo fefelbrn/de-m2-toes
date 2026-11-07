@@ -16,9 +16,10 @@ views, every column listed.
 | `pii.contact` | Directly identifies or locates a person: phone, street, city, postcode, region | Yes |
 | `unclassified` | Free text somebody typed; it may contain anything, including a name or a phone number. We cannot tell, so we do not pretend to | Possible |
 
-Secrets (passwords, card numbers) are not in this table because they are not in
-the warehouse: the tables holding them were never ingested
-([data-dictionary.md](data-dictionary.md#not-landed-tables-holding-secrets)).
+Passwords and card numbers are not in the warehouse: the step 2 export left
+those tables out ([data-dictionary.md](data-dictionary.md#not-landed-tables-holding-secrets)),
+and Airbyte skips `customer.pwd`. **But the bucket holds more than the tables
+below show**: see [Files no table reads](#files-no-table-reads).
 
 **Owner.** For every column today: **the group** (the five of us, team `toes`),
 the people who built the table and can answer for it. The engineer who changes a
@@ -66,9 +67,27 @@ Classified once here; the tables below name them without repeating the row.
 | | `buyer_id` | **pii.pseudonym** | |
 | | `event_id`, `event_type`, `schema_version`, `event_time`, `emitted_at`, `qty`, `price`, `payment_method`, `amount`, `currency`, `items`, `kafka_partition`, `kafka_offset` | internal | What happened and when; `items` is structured JSON of product lines, not free text |
 
-The same columns exist as files in `gs://data-engineering-i2-toes-futcn/bronze/`,
-which is what the external tables read; the bucket's access is the tables'
-access ([infra/iam.md](../infra/iam.md)).
+### Files no table reads
+
+The external tables expose ten datasets of bronze. The bucket holds more, found
+while writing the erasure runbook on 2026-11-07, and nothing classified them
+until then. Classed here, at file level, since no column-level control reaches
+a file:
+
+| Files | Columns | Class |
+|---|---|---|
+| `bronze/postgres/customer/` (Airbyte) | `email`, `fname`, `lname`, `phone` | **pii.contact** |
+| | `c_id` | pii.pseudonym |
+| `bronze/postgres/payment_details/` (Airbyte) | `billing_address` | **pii.contact** |
+| | `expiry_date` | **pii.contact**: card data, which the data dictionary calls *secret* and says was never ingested; it was, by Airbyte in step 3.1 |
+| `bronze/postgres/{customer_shipping,shipping_details,orders,order_items,review,product_reviews,product}/` | as their tables above | as above |
+| `bronze/{buyer,cart,wishlist_item,returns,subscription,customer_payment}/` (step 2 export) | `buyer_id`, `c_id` | pii.pseudonym; the other columns internal |
+| `bronze/{payment,shipment,cart_items,review_images,seller_reviews}/` | keys to orders, reviews, carts; `review_img` (a URL) | internal |
+| `bronze/seller/` | `seller_name` | pii.contact when filled (a seller can be a person); empty on every row today |
+| `bronze/_dlq/clickstream/*.jsonl` | `raw`, the rejected message as received | **unclassified**: may hold a `buyer_id` or anything else |
+
+Anyone who can read the bucket reads all of it: today every editor of the class
+project ([infra/iam.md](../infra/iam.md)).
 
 ## Silver: `toes_silver` (dbt staging views and intermediate tables)
 
@@ -134,7 +153,7 @@ internal, not public, for that reason.
 
 | Class | Tables |
 |---|---|
-| **pii.contact** | `toes_bronze.shipping_details` only (and its files in the bucket) |
+| **pii.contact** | `toes_bronze.shipping_details`; and, with no table over them, the files of `bronze/postgres/customer/` and `bronze/postgres/payment_details/` |
 | **unclassified** | `review.r_desc`, `review.title`, `product.p_desc`, in bronze, silver (`stg_review`, `stg_product`) and the warehouse (`review`, `product_c`) |
 | **pii.pseudonym** | `buyer_id` in 9 tables, `c_id`, `address_id`, `session_id` in bronze and silver; none in gold |
 
@@ -164,11 +183,83 @@ A rule with no way round it is a rule people route around. For each `no`:
 | Engineer | No `no`. Engineers read everything because they build and debug it; that is the risk the audit log is for (step 10.2) |
 
 What the matrix promises and what we could enforce on 2026-11-07 are not the
-same thing yet: today every editor of the class project can read every column
-here, through the project-wide roles ([infra/iam.md](../infra/iam.md)). Step
-10.2 enforces what it can (policy tags on two columns, one grant narrowed) and
-lists the rest as gaps below.
+same thing: every editor of the class project can read every column here,
+through the project-wide roles. What we enforced, what was refused and what was
+not, and every gap, are below.
+
+## What reads the sensitive tables (audit, before enforcing)
+
+Tagging a column takes effect at once, for every reader, so we looked first.
+The Data Access audit logs are closed to us (`logging.privateLogEntries.list`
+is not granted), so the audit is `INFORMATION_SCHEMA.JOBS` for the whole
+project: who read which table, not which column. Read on 2026-11-07, 180 days:
+
+| Table | Reads | Last | By |
+|---|---|---|---|
+| `toes_bronze.shipping_details` | 137 | 2026-11-07 15:47 | dbt, under one member's account |
+| `toes_bronze.review` | 98 | 2026-11-07 15:47 | dbt |
+| `toes_bronze.customer_shipping` | 155 | 2026-11-07 15:47 | dbt |
+| `toes_warehouse.review` | 2 | 2026-10-30 | step 4's benchmark |
+| `toes_warehouse.orders_p` | 0 | never | |
+
+So we tagged two columns of `toes_warehouse`, which nothing in the pipeline
+reads, rather than the bronze columns dbt reads every run.
+
+## What is enforced
+
+All in [`infra/terraform/governance.tf`](../infra/terraform/governance.tf) and
+[`iam.tf`](../infra/terraform/iam.tf), applied on 2026-11-07.
+
+- **A taxonomy, `toes-data-classes`** (europe-west1, fine-grained access control
+  on), with one policy tag per sensitive class: `pii-contact`, `pii-pseudonym`,
+  `unclassified` (dots are not allowed in tag names). `public` and `internal`
+  need no tag.
+- **Two columns tagged**, with `bq update` of the table schema (the tables are
+  not Terraform resources): `toes_warehouse.review.r_desc` → `unclassified`,
+  `toes_warehouse.orders_p.buyer_id` → `pii-pseudonym`.
+- **The matrix in code:** the five engineers hold
+  `roles/datacatalog.categoryFineGrainedReader` on the three tags (15 grants).
+  Analysts and the ML account get none.
+- **One grant narrowed:** our five named grants on `toes_warehouse` went from
+  `dataEditor` to `dataViewer` (5 destroyed, 5 added). Step 4 is over and
+  nothing in the pipeline writes the dataset; writing it again takes a pull
+  request.
+- **Labels of step 9 kept:** the plan touched no bucket or dataset; `toes_warehouse`
+  still carries `team=toes`, `environment=prod`, `layer=warehouse`,
+  `managed_by=terraform`. The taxonomy and its tags accept no labels.
+
+## Was it refused? Not for us, and here is why
+
+| Test, 2026-11-07 | Expected | Got |
+|---|---|---|
+| `SELECT COUNT(r_desc) FROM toes_warehouse.review`, before tagging | 111,323 | 111,323 |
+| Same, after tagging, no grant on the tag yet, `--nouse_cache` | **Access Denied** | **111,323: not refused** |
+| `SELECT COUNT(DISTINCT buyer_id) FROM toes_warehouse.orders_p`, after tagging | **Access Denied** | **100,014: not refused** |
+| `SELECT COUNT(*), AVG(rating)` on `review` (no tagged column) | allowed | allowed |
+| Tag `toes_bronze.shipping_details.phone` as `pii-contact` | tag set | **Refused by BigQuery:** `Policy tags are not supported on plain external tables. Use a BigLake table instead.` |
+
+**Why the tagged columns were not refused:** the tag's own IAM policy was empty,
+yet our account holds `datacatalog.categories.fineGrainedGet` **on the whole
+project** (checked with `testIamPermissions`). Someone granted Fine-Grained Reader
+at project level, most likely to every student. A project-level grant reads every
+tagged column of every taxonomy in the project, other groups' as well as ours.
+The tag is right; a grant above it makes it protect nothing against the class.
+This is the failure ADR-0010 names: a tag that silently protects nothing.
+
+**To see a refusal**, the query has to come from an account without that role.
+We are asking a member whose account may differ, and the teacher, to run
+`SELECT COUNT(r_desc) FROM toes_warehouse.review`; the result goes here.
 
 ## Gaps between the matrix and reality
 
-To be filled by step 10.2, one line per rule we could not enforce and why.
+| The matrix says | What we could enforce | Why not |
+|---|---|---|
+| Analysts and the ML account cannot read `pii.pseudonym` and `unclassified` | Tags exist and would refuse them, but nobody in the project is refused today | Fine-Grained Reader is granted at project level; removing it needs `resourcemanager.projects.setIamPolicy`, which we do not have. No analyst or ML account exists to test with, and we cannot create service accounts |
+| Nobody but engineers reads `pii.contact` (`shipping_details.phone`, address columns) | Nothing | The bronze tables are plain external tables; policy tags need BigLake tables, which need a BigQuery connection and its service account, which we cannot create. The files in the bucket are readable by every project editor anyway |
+| `unclassified` and `pii.pseudonym` are protected wherever they appear | Two columns in `toes_warehouse` only | The others are in bronze (external) or in silver views (a view's columns take the policy of the table underneath, which is external). `int_order_lines.buyer_id` is the next one: dbt recreates the table on every build, so the tag must be set in dbt (`policy_tags` on the column, with `persist_docs`), not with `bq update` |
+| Engineers write silver and gold; nobody writes the warehouse | Our named grants say so | Every editor of the project (the class) keeps `WRITER` on every dataset through `projectWriters`, and `fluberne@albertschool.com` stays `OWNER` of each dataset from creating it; neither is ours to remove |
+| Audit: who read which column | Who read which table, from `INFORMATION_SCHEMA.JOBS` | Data Access audit logs need `logging.privateLogEntries.list` |
+
+What would close most of them is one change we cannot make ourselves: the
+project-wide roles (Editor, Fine-Grained Reader) replaced by the named grants
+in our Terraform. Everything we declared is ready for that day.
