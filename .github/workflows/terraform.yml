@@ -8,7 +8,7 @@ on:
   push:
     branches: [main, dev]
     paths:
-      - "infra/terraform/**"
+      - "infra/**"
 
 permissions:
   contents: read

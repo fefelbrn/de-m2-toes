@@ -204,9 +204,15 @@ What broke on the way: `platform=` is not an argument of DockerOperator 4.5.9 (D
 
 | Issue | Status |
 |---|---|
-| 8.1 Terraform: bucket, datasets, service account imported; remote state; provider pinned (#62) | ⬜ |
-| 8.2 CI: terraform fmt and validate on every PR (#63) | ⬜ |
-| 8.3 Drift caught, docs/infra.md, ADR-0008 remote state (#64) | ⬜ |
+| 8.1 Terraform: bucket, datasets, service account imported; remote state; provider pinned (#62) | ✅ |
+| 8.2 CI: terraform fmt and validate on every PR (#63) | ✅ |
+| 8.3 Drift caught, docs/infra.md, ADR-0008 remote state (#64) | ✅ |
+
+**8.1 ✅** The bronze bucket and the four datasets adopted with `import` blocks: `5 imported, 0 added, 0 changed, 0 destroyed`, then *No changes*. State in `gs://data-engineering-i2-toes-tfstate` (made by hand, versioned), provider `~> 8.9` locked at 8.10.0. 25 resource-level grants for the five of us added in [`iam.tf`](../infra/terraform/iam.tf), *No changes* after. Not adopted, and why, in [infra.md](infra.md#what-is-not-in-terraform-and-why): no service account exists and we cannot create one; the `toes` registry of 6.3 does not exist; the L01 dataset is left out. Import showed one person as `OWNER` of every dataset, for step 10.
+
+**8.2 ✅** [`terraform.yml`](../.github/workflows/terraform.yml) runs `fmt -check`, `init -backend=false` and `validate` on every PR touching `infra/`, with no credentials. Red on purpose on a misaligned line, green after `terraform fmt` (PR #100, [infra/README.md](../infra/README.md#ci)). Neither a plan in CI (no credentials) nor a required check (no branch protection on the free plan).
+
+**8.3 ✅** Drift: the bronze Nearline rule moved from 30 to 45 days with `gcloud`; `plan` caught it as `1 to change`, as predicted; overwritten, because 45 was our test and 30 is the L02 decision; an incident fix would have been adopted into the code the same day ([infra.md](infra.md#a-drift-we-caused-and-caught), evidence in [evidence/8.3](evidence/8.3/)). [ADR-0008](adr/0008-remote-state.md): state in our own versioned bucket over local or Terraform Cloud; who can read it (the whole class, through the project's default bindings, fixed in step 10); and what losing it costs (restore the last version, or re-import).
 
 ## Step 9 · FinOps
 
