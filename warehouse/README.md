@@ -19,3 +19,6 @@ bq query --project_id=data-engineering-i2 --location=europe-west1 --use_legacy_s
 | `05_collapse_ratio.sql` | Order lines per row of each view |
 | `queries/` | Q1 to Q3, untuned (`_before`) and tuned (`_after`); Q1 on bronze and through the view |
 | `measure.sh` | Runs one file with the cache off and a cap (default 1 GiB); prints bytes processed, cost and time |
+
+
+The four baseline tables made by `02_native_baseline.sql` (`orders`, `order_items`, `product`, `product_reviews`) were deleted on 2026-11-07 to save storage (step 9.2, [costs.md](../docs/costs.md)). Run `02` before `03` or any `queries/*_before.sql`: it recreates them.
