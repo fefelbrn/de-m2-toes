@@ -26,6 +26,7 @@ transform/.user.yml
 # Terraform (the .terraform.lock.hcl file is committed on purpose)
 .terraform/
 *.tfstate
+*.tfplan
 *.tfstate.*
 crash.log
 *.tfvars
