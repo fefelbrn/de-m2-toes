@@ -218,9 +218,15 @@ What broke on the way: `platform=` is not an argument of DockerOperator 4.5.9 (D
 
 | Issue | Status |
 |---|---|
-| 9.1 Labels through Terraform, convention in docs/costs.md (#65) | ⬜ |
-| 9.2 Budget alert, largest cost, one measured optimisation (#66) | ⬜ |
-| 9.3 Cost ledger and ADR-0009 cost attribution (#67) | ⬜ |
+| 9.1 Labels through Terraform, convention in docs/costs.md (#65) | ✅ |
+| 9.2 Budget alert, largest cost, one measured optimisation (#66) | ✅ |
+| 9.3 Cost ledger and ADR-0009 cost attribution (#67) | ✅ |
+
+**9.1 ✅** Four keys, `team`, `environment`, `layer`, `managed_by`; the first three as `default_labels` in the Terraform provider, `layer` per resource. Applied 2026-11-07 15:15:39 UTC (`0 added, 5 changed, 0 destroyed`, then *No changes*); the state bucket labelled by hand (`managed_by=hand`). Everything before that minute is unattributable, and so are queries: a dataset's label does not reach the job that reads it ([costs.md](costs.md#l09-labels)).
+
+**9.2 ✅** No budget we can set or see (no access to the billing account); what a budget does not stop, and the 1 GiB `maximum_bytes_billed` that does. Largest cost: BigQuery analysis, spikes on the days we worked, three times the bytes read because of the 10 MiB minimum per query. Two optimisations measured: one `row_checks` test per model (85 → 47 jobs, 1,020 → 753 MiB billed per build; predicted 640, and why we were wrong), checked against the 7.3 poison row (the gate still locks); four untuned step 4 tables dropped (247.41 → 149.69 MiB). [costs.md](costs.md#l09-one-optimisation-measured).
+
+**9.3 ✅** The ledger: one row per resource, prices read on 2026-11-07 for europe-west1, about $0.26 a month at list price, $0 inside free tiers that the whole class shares; the images are the largest stored resource and the only one without our label ([costs.md](costs.md#l09-the-ledger)). [ADR-0009](adr/0009-cost-attribution.md): labels through Terraform over a project per team, tags or a split by hand; queries still unattributed until dbt labels its jobs; with ten teams, a project per team, not more labels.
 
 ## Step 10 · Security and governance
 

@@ -10,8 +10,8 @@ regional bucket (europe-west1), in USD.
 
 | Item | Price | Source |
 |---|---|---|
-| Standard storage | $0.020 per GiB per month | Course material for europe-west1. The pricing page shows regional storage prices only in a region selector; **to confirm by selecting "Belgium (europe-west1)"** |
-| Nearline, Coldline, Archive storage | $0.010, $0.004, $0.0012 per GiB per month | **Not read today**; to confirm on the same selector |
+| Standard storage | $0.020 per GiB per month | Course material on 2026-10-20; **confirmed on 2026-11-07** on the pricing page, region Belgium (europe-west1): $0.000027397 per GiB-hour × 730 h |
+| Nearline, Coldline, Archive storage | $0.010, $0.004, $0.0012 per GiB per month | **Read on 2026-11-07**, same selector ($0.000013699, $0.000005479, $0.000001644 per GiB-hour × 730 h) |
 | Class A operations (writes, lists), Standard | $0.005 per 1,000 | Pricing page, 2026-10-20 |
 | Class B operations (reads), Standard | $0.0004 per 1,000 | Pricing page, 2026-10-20 |
 | Retrieval, Nearline / Coldline / Archive | $0.01 / $0.02 / $0.05 per GiB read | Pricing page, 2026-10-20 |
@@ -213,7 +213,41 @@ tables come back from time travel; after that, `warehouse/02_native_baseline.sql
 rebuilds them from bronze. The runbook query that used `order_items` now reads
 `order_items_p`.
 
-**Prices still to read.** The BigQuery pricing page renders its regional prices
-in the browser only, and the Cloud Billing catalog API is not enabled on the
-project, so the price per TiB scanned and per GiB-month stored for europe-west1
-is to be read by hand and dated in the ledger (step 9.3).
+**In money:** at $7.50 per TiB beyond the free tier (read 2026-11-07), A saves
+267 MiB per build, about $0.0019; at one build a day, about $0.06 a month. B
+saves 0.095 GiB of active storage at $0.020 per GiB-month, about $0.002 a month.
+Both are inside the free tiers today, so the bill does not move: the units do.
+
+## L09: the ledger
+
+One row per resource we own. Prices read by hand on **2026-11-07** from the
+Google Cloud pricing pages, region Belgium (europe-west1), in USD; the pages give
+them per GiB-hour, converted at 730 hours a month. Quantities measured on
+2026-11-07. Until this week nothing carried a label, so we could not be sure the
+list was complete; now every row but the images carries `team=toes`.
+
+| Resource | What drives its cost | Unit price | Quantity, 2026-11-07 | Estimate, a month |
+|---|---|---|---|---|
+| Bucket `data-engineering-i2-toes-futcn` (bronze) | Bytes stored, Standard for 30 days, then Nearline, Coldline, Archive by the lifecycle rules; one Class A write per file landed | $0.020 per GiB-month (Standard); $0.005 per 1,000 Class A | 0.361 GiB (388,046,327 bytes) | **$0.0072** (all Standard: an upper bound) |
+| Dataset `toes_bronze` | Nothing: external tables, the bytes are in the bucket. Its queries count under analysis | – | 0 bytes stored | $0 |
+| Dataset `toes_silver` | Active logical storage | $0.020 per GiB-month; first 10 GiB free | 0.021 GiB | $0.0004 |
+| Dataset `toes_gold` | Active logical storage | same | 0.016 GiB | $0.0003 |
+| Dataset `toes_warehouse` | Active logical storage | same | 0.146 GiB (after step 9.2's deletion) | $0.0029 |
+| State bucket `data-engineering-i2-toes-tfstate` | Bytes stored, every noncurrent version kept | $0.020 per GiB-month | 57,706 bytes | ≈ $0 |
+| Images `toes-dbt`, `toes-ingestion` in the class registry `dataeng` | Bytes stored, every pushed tag kept | $0.10 per GiB-month above 0.5 GiB free | 5 images listed, 0.91 GiB if no layer were shared (an upper bound) | **$0.091** at most |
+| BigQuery analysis: the daily `dbt build` | Bytes billed per query, at least 10 MiB each | $7.50 per TiB above 1 TiB free | 753 MiB per build; 22.1 GiB a month at one build a day | **$0.16** if outside the free tier |
+| **Total** | | | | **about $0.26 a month at list price; $0 inside the free tiers** |
+
+**What the ledger shows:**
+
+- **The images are our largest stored resource**, 0.91 GiB against 0.54 GiB of
+  data, and the one with no label: they live in the class's registry, so
+  `team=toes` cannot be set on them. Every pushed tag stays (6.3's retention
+  deletion is still blocked), so the line grows with every release.
+- **Analysis is the largest line in money as soon as the free tier is gone**,
+  and it scales with how often the DAG runs, not with how much data arrives.
+- **The free tiers are per billing account, not per group.** The 1 TiB of
+  queries, 10 GiB of BigQuery storage and 0.5 GiB of Artifact Registry are shared
+  by every group of the class, on the teacher's billing account. "$0" is true of
+  the class as a whole only while the class stays under them, which we cannot
+  see.
