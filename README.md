@@ -91,7 +91,7 @@ For changing the jobs, the dbt models, the DAG or the Terraform, on top of Docke
 | git, GitHub CLI (`gh`) | any recent | Branches, pull requests |
 
 ```bash
-git clone https://github.com/fefelbrn/de-M2-toes.git && cd de-M2-toes
+git clone https://github.com/fefelbrn/de-m2-toes.git && cd de-m2-toes
 gcloud auth login                                    # your account, for the CLI and docker push
 gcloud auth application-default login                # your account, for Python, dbt and Terraform
 gcloud auth configure-docker europe-west1-docker.pkg.dev
@@ -110,10 +110,10 @@ them to the same digest is in [docs/reproduce.md](docs/reproduce.md). Running th
 whole platform (the shop simulator, Airflow, Terraform) is in
 [presentation/02-lancer-le-projet.md](presentation/02-lancer-le-projet.md).
 
-Where the brief's paths differ from ours: gold models are in
-`transform/models/gold/` (not `marts/`), sources in
-`transform/models/staging/_sources.yml`, acceptance criteria and lineage in
-`docs/model/`.
+Step 5 lives where the brief puts it: sources in `transform/models/sources.yml`,
+gold models in `transform/models/marts/` (built into the `toes_gold` dataset),
+[docs/acceptance-criteria.md](docs/acceptance-criteria.md) and
+[docs/lineage.md](docs/lineage.md).
 
 ## Layout
 

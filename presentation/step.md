@@ -36,9 +36,9 @@ envoyée · chaque membre a poussé un commit · flux complets · ADR-0001 avec
 options, critères, conséquences · schéma et garanties des couches · grain en une
 phrase · au moins une PR relue.
 
-⚠️ **Prof : invitation toujours en attente. Mail non envoyé. Nom avec majuscules
-(`de-M2-toes`).** Attention, la consigne dit aussi de ne pas renommer le repo
-après l'envoi : si on renomme, c'est **avant** le mail.
+⚠️ **Prof : invitation toujours en attente. Mail non envoyé. Nom en minuscules
+(`de-m2-toes`) depuis le 2026-11-08.** La consigne interdit de renommer le repo
+après l'envoi : le nom est désormais figé.
 
 ---
 
@@ -118,12 +118,12 @@ Le livrable qui compte : **les critères d'acceptation, en tests**.
 | # | Livrable | Où (consigne) | Chez nous | État |
 |---|---|---|---|---|
 | 1 | Projet dbt qui se construit depuis un checkout propre, sans étape manuelle ; `packages.yml` et `package-lock.yml` commités (si paquets), pas `target/` ni `dbt_packages/` | `transform/` | `transform/` | ✅ (aucun paquet) |
-| 2 | Sources déclarées, fraîcheur sur celles chargées à heure fixe, **une phrase par seuil** disant ce qui l'a décidé | `transform/models/sources.yml` | `transform/models/staging/_sources.yml` | ✅ (nom de fichier différent) |
+| 2 | Sources déclarées, fraîcheur sur celles chargées à heure fixe, **une phrase par seuil** disant ce qui l'a décidé | `transform/models/sources.yml` | idem | ✅ (déplacé le 2026-11-08) |
 | 3 | Un modèle de staging par source, chacun corrigeant un défaut **nommé en commentaire d'en-tête**, rattaché au dictionnaire | `transform/models/staging/` | idem | ✅ |
-| 4 | Gold en étoile ; **au minimum `fct_order_items`, `fct_daily_demand`, `dim_product`, `dim_date`** ; le grain en anglais dans la description | `transform/models/marts/` | `transform/models/gold/` | ✅ `fct_order_items` ajouté le 2026-11-07 : une ligne par ligne de commande, grain (`order_line_id`) dans la description, test d'unicité, relations vers `dim_date`, `dim_product`, `dim_country` ; 209 112 lignes, même total que `fct_daily_demand` |
+| 4 | Gold en étoile ; **au minimum `fct_order_items`, `fct_daily_demand`, `dim_product`, `dim_date`** ; le grain en anglais dans la description | `transform/models/marts/` | idem (déplacé le 2026-11-08 ; dataset toujours `toes_gold`) | ✅ `fct_order_items` ajouté le 2026-11-07 : une ligne par ligne de commande, grain (`order_line_id`) dans la description, test d'unicité, relations vers `dim_date`, `dim_product`, `dim_country` ; 209 112 lignes, même total que `fct_daily_demand` |
 | 5 | Un test d'unicité par grain déclaré, et des `relationships` dans l'étoile ; traiter le fan-out (filtrer ou agréger), **ne jamais supprimer un test qui échoue** | même YAML | idem | ✅ |
-| 6 | Critères d'acceptation : chacun relié au test qui le vérifie, et ceux qu'on ne peut pas tester nommés avec la raison | `docs/acceptance-criteria.md` | `docs/model/acceptance-criteria.md` | ✅ (emplacement différent) |
-| 7 | Graphe de lignage et un paragraphe : « si la source la plus en amont changeait de forme demain » | `docs/lineage.md` | `docs/model/lineage.md` | ✅ |
+| 6 | Critères d'acceptation : chacun relié au test qui le vérifie, et ceux qu'on ne peut pas tester nommés avec la raison | `docs/acceptance-criteria.md` | idem | ✅ (déplacé le 2026-11-08) |
+| 7 | Graphe de lignage et un paragraphe : « si la source la plus en amont changeait de forme demain » | `docs/lineage.md` | idem | ✅ (déplacé le 2026-11-08) |
 | 8 | ADR des matérialisations : les 4 options, et ce qui ferait changer | `docs/adr/0005-materialisations.md` | idem | ✅ |
 
 Évalué sur : se construit depuis un checkout propre · défauts nommés, un seul

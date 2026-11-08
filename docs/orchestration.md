@@ -41,7 +41,7 @@ Outside the DAG, Airbyte still syncs the same tables into `bronze/postgres/` on 
 
 Every task also stops after 30 minutes (`execution_timeout`), so a hung container fails instead of blocking the next day.
 
-**The alert** is [`open_issue`](../orchestration/dags/toes_alerts.py), set as `on_failure_callback`: it fires once a task has failed for the last time, never on a retry. It opens an issue in this repository, `Pipeline failed: <task>, <day>`, with the error's last line and a link to the task log, assigned to the person on call; GitHub emails them. Fired twice on 2026-11-04, both received: [#94](https://github.com/fefelbrn/de-M2-toes/issues/94) and [#95](https://github.com/fefelbrn/de-M2-toes/issues/95).
+**The alert** is [`open_issue`](../orchestration/dags/toes_alerts.py), set as `on_failure_callback`: it fires once a task has failed for the last time, never on a retry. It opens an issue in this repository, `Pipeline failed: <task>, <day>`, with the error's last line and a link to the task log, assigned to the person on call; GitHub emails them. Fired twice on 2026-11-04, both received: [#94](https://github.com/fefelbrn/de-m2-toes/issues/94) and [#95](https://github.com/fefelbrn/de-m2-toes/issues/95).
 
 - **Who sees it:** Féliz Luberne (@fefelbrn), on call for step 7. The token lives in `orchestration/.env` only (fine-grained, this repository, Issues read and write, 30 days).
 - **What they do:** the same day, open the log link, follow [the failed-run runbook](runbooks/failed-run.md), rerun once the cause is fixed (the table above says it is safe), and close the issue with one line saying what broke.
@@ -59,9 +59,9 @@ The gate is dbt's tests, run by the scheduler. Fired on 2026-11-04 with [`orches
 | | DAG ran | Result | Alert | `fct_daily_demand`, 2026-09-26 |
 |---|---|---|---|---|
 | Before | | | | 427 \| 1,382 \| 39,010.47 \| 0 |
-| **1. Alarm** | `dbt run`, then `dbt test` | `dbt_run` green, `dbt_test` red: 5 tests failed, `not_null` on `p_id` and `order_line_id` in `stg_order_items`, `int_order_lines`, and on `fct_daily_demand.p_id` | [#94](https://github.com/fefelbrn/de-M2-toes/issues/94), received | **428 \| 2,382 \| 139,000.47 \| 1**: the bad number reached the mart, +99,990 of revenue that does not exist |
+| **1. Alarm** | `dbt run`, then `dbt test` | `dbt_run` green, `dbt_test` red: 5 tests failed, `not_null` on `p_id` and `order_line_id` in `stg_order_items`, `int_order_lines`, and on `fct_daily_demand.p_id` | [#94](https://github.com/fefelbrn/de-m2-toes/issues/94), received | **428 \| 2,382 \| 139,000.47 \| 1**: the bad number reached the mart, +99,990 of revenue that does not exist |
 | Poison removed, rerun | `dbt build` | green, 84 pass | | 427 \| 1,382 \| 39,010.47 \| 0, rebuilt 19:43:56 |
-| **2. Lock** | `dbt build` | red: 2 tests failed (`not_null` on `stg_order_items.p_id` and `.order_line_id`), **29 nodes skipped**, among them `int_order_lines`, `fct_daily_demand`, `dim_date` | [#95](https://github.com/fefelbrn/de-M2-toes/issues/95), received | **427 \| 1,382 \| 39,010.47 \| 0**, still the table of 19:43:56: not rebuilt |
+| **2. Lock** | `dbt build` | red: 2 tests failed (`not_null` on `stg_order_items.p_id` and `.order_line_id`), **29 nodes skipped**, among them `int_order_lines`, `fct_daily_demand`, `dim_date` | [#95](https://github.com/fefelbrn/de-m2-toes/issues/95), received | **427 \| 1,382 \| 39,010.47 \| 0**, still the table of 19:43:56: not rebuilt |
 | Poison removed, rerun | `dbt build` | green | issues closed | 427 \| 1,382 \| 39,010.47 \| 0 |
 
 **With `dbt run` then `dbt test`, the gate was an alarm, not a lock**: dbt publishes every table first and tests after, so the poison row was in gold before any test ran. The DAG now runs one `dbt build`, which tests each model right after building it and skips everything downstream of a failure.

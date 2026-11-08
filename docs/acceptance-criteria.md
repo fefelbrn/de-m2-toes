@@ -1,8 +1,8 @@
 # Acceptance criteria for the daily-demand star
 
-Issue 5.3 (#53). What the analysts and the ML team need from gold, each written as a dbt test that fails the build when the promise breaks. The needs come from the [README](../../README.md): reports disagree on revenue because orders are duplicated; cards and passwords sit in the tables analysts read; the ML team wants units sold per product, per country, per day.
+Issue 5.3 (#53). What the analysts and the ML team need from gold, each written as a dbt test that fails the build when the promise breaks. The needs come from the [README](../README.md): reports disagree on revenue because orders are duplicated; cards and passwords sit in the tables analysts read; the ML team wants units sold per product, per country, per day.
 
-The tests are in [`transform/tests/acceptance/`](../../transform/tests/acceptance/), one SQL file each. Each returns the rows that break the promise, so it passes when it returns none. Run them with `cd transform && dbt test --profiles-dir . -s path:tests/acceptance`.
+The tests are in [`transform/tests/acceptance/`](../transform/tests/acceptance/), one SQL file each. Each returns the rows that break the promise, so it passes when it returns none. Run them with `cd transform && dbt test --profiles-dir . -s path:tests/acceptance`.
 
 | ID | For | Promise | How the test checks it | 2026-11-02 |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ The tests are in [`transform/tests/acceptance/`](../../transform/tests/acceptanc
 
 - **AC1 and AC2 answer the revenue dispute.** AC1 checks orders, AC2 the money; the first catches a wrong rule, the second a wrong sum. A simpler AC1, "no two orders with the same buyer and lines within four days", was tried and rejected: it flags 4 pairs of real repeat purchases (same customer, same single item, a day or two apart, consecutive ids), which the content rule rightly keeps.
 - **AC4 is the only check across two systems.** Kafka and PostgreSQL are fed separately by the shop; if they agree to the cent on every order both have seen, neither path lost or changed a sale.
-- **No freshness criterion here:** `dbt source freshness` already watches ingestion ([transform/README.md](../../transform/README.md)).
+- **No freshness criterion here:** `dbt source freshness` already watches ingestion ([transform/README.md](../transform/README.md)).
 - **Left out as weak:** `units_sold > 0` (the grain and AC2 already break if lines go wrong), no order dated in the future, quantities between 1 and 50 (they range 1 to 12).
 
 ## Seen to fail

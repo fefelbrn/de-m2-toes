@@ -1,8 +1,8 @@
 # Dimensional model
 
 - [star-daily-demand.md](star-daily-demand.md): the sketch of the daily-demand star.
-- [acceptance-criteria.md](acceptance-criteria.md): what gold promises, as tests (issue 5.3).
-- [lineage.md](lineage.md): which table is built from which (issue 5.3).
+- [acceptance-criteria.md](../acceptance-criteria.md): what gold promises, as tests (issue 5.3).
+- [lineage.md](../lineage.md): which table is built from which (issue 5.3).
 
 Sketch each star schema here before building it. You build them for real in L05.
 
