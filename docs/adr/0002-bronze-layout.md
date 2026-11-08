@@ -2,7 +2,8 @@
 
 - **Status:** accepted
 - **Date:** 2026-10-20
-- **Author:** Féliz Luberne, Ugo Zanchi
+- **Author:** Féliz Luberne
+- **Co-authors:** Ugo Zanchi, Thomas Alaph
 - **Lesson:** L02
 
 ## Context

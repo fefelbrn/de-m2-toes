@@ -2,7 +2,8 @@
 
 - **Status:** accepted (retention not yet enforceable, see Consequences)
 - **Date:** 2026-11-07
-- **Author:** Ugo Zanchi, Féliz Luberne
+- **Author:** Ugo Zanchi
+- **Co-authors:** Féliz Luberne, Thomas Alaph
 - **Lesson:** L06
 
 ## Context
