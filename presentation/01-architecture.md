@@ -94,7 +94,7 @@ flowchart LR
 
 | Quoi | Chiffre | Où c'est prouvé |
 |---|---|---|
-| Un `dbt build` complet | 47 jobs, 355 MiB lus, 753 MiB facturés (1 020 avant l'optimisation) | `docs/costs.md` |
+| Un `dbt build` complet | 52 jobs, ~840 MiB facturés depuis l'ajout de `fct_order_items` ; l'optimisation de la 9.2 l'avait fait passer de 1 020 à 753 MiB | `docs/costs.md` |
 | Le premier poste de coût | Les requêtes BigQuery : 17,3 GiB facturés en 30 jours, en pics les jours de travail | `docs/costs.md` |
 | Le coût total au prix catalogue | ~0,26 $/mois, 0 $ dans le gratuit (partagé par toute la classe) | registre, `docs/costs.md` |
 | Un jour de boutique | ~250 commandes, ~450 lignes | `docs/orchestration.md` |

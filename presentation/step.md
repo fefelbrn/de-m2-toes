@@ -25,7 +25,7 @@ rendre public le repo ni retirer d'accès avant la publication des notes.
 
 | # | Livrable | Où | État |
 |---|---|---|---|
-| 1 | L'équipe (noms et pseudos GitHub) | `README.md` | 🟡 pseudo de Côme manquant |
+| 1 | L'équipe (noms et pseudos GitHub) | `README.md` | ✅ les cinq, avec leur pseudo |
 | 2 | Les flux de données : source, données, consommateur, fréquence, format ; et les 3 réponses (flux avec données personnelles, consommateurs qui lisent un système client, chiffre calculé deux fois) | `docs/data-flows.md` | ✅ |
 | 3 | ADR : entrepôt, lac, deux niveaux ou lakehouse ; les 4 options, au moins 4 critères, conséquences | `docs/adr/0001-target-architecture.md` | ✅ |
 | 4 | Contexte (3 à 5 phrases), schéma, tableau des couches bronze/silver/gold | `docs/architecture.md` | ✅ mis à jour le 2026-11-07 : contexte en 5 phrases, schéma de ce qui tourne, couches avec ce qu'elles garantissent, les 10 ADR, journal L01 à L10 |
@@ -217,7 +217,7 @@ un commit par membre, PR relue.
 
 | # | Livrable | Où | État |
 |---|---|---|---|
-| 1 | Chaque ADR revendiqué par un membre nommé ; **au moins deux chacun, jamais un ADR écrit seul** ; pour chacun : décision et alternatives, coût, ce qui ferait changer | `docs/adr/` | 🟡 chaque ADR a au moins deux auteurs (ligne `Author`) ; revendications dans `docs/defence.md` (Féliz 0001 et 0006, Thomas 0002 et 0007, Ugo 0003 et 0008, Nicolas 0004 et 0009, Côme 0005 et 0010) ; reste : chacun confirme par son propre commit, et les questions croisées |
+| 1 | Chaque ADR revendiqué par un membre nommé ; **au moins deux chacun, jamais un ADR écrit seul** ; pour chacun : décision et alternatives, coût, ce qui ferait changer | `docs/adr/` | 🟡 chaque ADR a trois auteurs ou plus (lignes `Author` et `Co-authors` : Féliz 10, Thomas 6, Côme 6, Ugo 5, Nicolas 5) ; revendications dans `docs/defence.md` (Féliz 0001 et 0006, Thomas 0002 et 0007, Ugo 0003 et 0008, Nicolas 0004 et 0009, Côme 0005 et 0010) ; reste : chacun confirme par son propre commit, et les questions croisées |
 | 2 | La vidéo, 5 à 8 min, **chaque membre parle**, le pipeline qui tourne vraiment (DAG au vert, données qui arrivent, requête avec des lignes nouvelles), lien **non répertorié** (pas privé) | `README.md` | ⬜ |
 | 3 | Le pitch de 10 minutes, répété une fois au chronomètre, avec un échec raconté | — | ⬜ script dans `04-soutenance.md` |
 
