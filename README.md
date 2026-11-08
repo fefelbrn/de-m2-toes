@@ -96,9 +96,14 @@ gcloud auth login                                    # your account, for the CLI
 gcloud auth application-default login                # your account, for Python, dbt and Terraform
 gcloud auth configure-docker europe-west1-docker.pkg.dev
 cp .env.example .env                                 # then fill it in; never committed
-python3.13 -m venv .venv && source .venv/bin/activate
-pip install -r ingestion/requirements.txt -r transform/requirements.txt
+python3.13 -m venv .venv && .venv/bin/pip install -r transform/requirements.txt pyarrow==25.0.1   # dbt and the drill scripts
+python3.13 -m venv .venv-ingestion && .venv-ingestion/bin/pip install -r ingestion/requirements.txt   # ingestion outside Docker
 ```
+
+Two virtualenvs, not one: `dbt-bigquery 1.12.1` needs `google-cloud-storage < 3.2`
+and the ingestion pins `3.17.1`, so one `pip install` of both files stops on
+`ResolutionImpossible`. Each job runs in its own image, where the conflict does
+not exist.
 
 The jobs ship as Docker images, `toes-ingestion` and `toes-dbt`: how to rebuild
 them to the same digest is in [docs/reproduce.md](docs/reproduce.md). Running the
