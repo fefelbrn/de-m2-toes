@@ -22,7 +22,7 @@ et dans le repo, contre les 11 consignes (détail livrable par livrable : [step.
 |---|---|---|---|
 | 9 | Le refus d'une colonne taguée n'a pas été vu | 10 : « enforcement is verified by being refused » | La requête d'un coéquipier (en attente) ; sinon demander au prof de la lancer depuis un compte sans Fine-Grained Reader. Compléter le tableau « Was it refused? » de `docs/governance.md` |
 | 10 | ~~`docs/architecture.md` en retard~~ **mis à jour** le 2026-11-07 (schéma de ce qui tourne, couches, 10 ADR, journal L05 à L10) | 11.3 | À relire par le groupe avant la vidéo : c'est le schéma montré en ouverture |
-| 11 | Le repo s'appelle `de-M2-toes` | 1.2 : nom en minuscules ; mais la même consigne interdit de renommer après l'envoi au prof | Renommer en `de-m2-toes` **avant** le mail du point 2, jamais après (Settings → General ; GitHub redirige l'ancienne adresse) |
+| 11 | ~~Le repo s'appelle `de-m2-toes`~~ **renommé** `de-m2-toes` le 2026-11-08, avant le mail | 1.2 : nom en minuscules ; ne plus jamais le renommer | Fait |
 | 12 | ~~Côme n'a pas son pseudo GitHub dans le README~~ **ajouté** (`@comebonneviale07-web`) | 1.3 | Fait |
 | 13 | ~~ADR-0002 dit encore que `customer` et `payment_details` ne sont « pas déposés » (Airbyte les a déposés)~~ **note datée ajoutée en bas de l'ADR**, le texte d'origine reste. Le dictionnaire de données est **corrigé** (2026-11-07) | 10 | Fait. À l'oral : c'est un exemple de « ce qui a mal tourné », trouvé par nous |
 | 13 bis | ~~`fct_order_items` manquant~~ **ajouté** le 2026-11-07 (gold, une ligne par ligne de commande, testé, 209 112 lignes = total de `fct_daily_demand`) | 5.4 | Fait : sur `main`, et dans l'image du DAG `toes-dbt:15c0437` (point 14) |

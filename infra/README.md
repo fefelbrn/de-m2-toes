@@ -65,9 +65,9 @@ every pull request that touches `infra/terraform/`:
 
 Shown failing on purpose in PR #100: an attribute misaligned in `main.tf`
 turned the check red, with the line to fix in the log
-([red run](https://github.com/fefelbrn/de-M2-toes/actions/runs/42216638050)),
+([red run](https://github.com/fefelbrn/de-m2-toes/actions/runs/42216638050)),
 and `terraform fmt` turned it green again
-([green run](https://github.com/fefelbrn/de-M2-toes/actions/runs/42216856872)).
+([green run](https://github.com/fefelbrn/de-m2-toes/actions/runs/42216856872)).
 
 | Red: the misaligned line fails `fmt` | Green: `terraform fmt` fixed it |
 |---|---|

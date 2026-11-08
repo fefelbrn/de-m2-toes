@@ -22,7 +22,7 @@ Two rules apply to every step and are not issues of their own: the work reaches 
 - `docs/architecture.md`: context, Mermaid diagram, bronze/silver/gold table with what each layer guarantees.
 - `docs/model/star-daily-demand.md`: grain "one row per product, per country, per day", dimensions, facts.
 
-**1.2 🟡** The repo is private, owned by fefelbrn, named `de-M2-toes`. Thomas and Ugo have accepted.
+**1.2 🟡** The repo is private, owned by fefelbrn, named `de-M2-toes`, renamed `de-m2-toes` (lowercase, as the brief asks) on 2026-11-08. Thomas and Ugo have accepted.
 
 - [ ] Rename to `de-m2-toes`: the brief asks for lower case. Before the mail, never after.
 - [ ] Nicolas, Côme and the teacher (Charlestng) accept their invitation (expires after seven days).
@@ -190,7 +190,7 @@ Next:
 | 7.3 Quality gate fired with a poison row, back-fill with a prediction (#60) | ✅ |
 | 7.4 docs/runbooks/failed-run.md (#61) | ✅ |
 
-**7.1 ✅** `orchestration/docker-compose.yml` runs our own Airflow 3.3.2 (UI on :8088); `orchestration/dags/toes_daily.py` runs `extract_orders` + `extract_order_items` (toes-ingestion) → `dbt_run` → `dbt_test` (toes-dbt), `@daily`. Each task gets its day from the run (`RUN_DATE={{ data_interval_start | ds }}`); the extractor copies shop day RUN_DATE − 39. First scheduled run, `scheduled__2026-11-04`, no manual step, all green: predicted 259 orders and 432 lines for shop day 2026-09-26 from PostgreSQL, got 259 and 432; dbt run PASS=13, dbt test PASS=70 WARN=1. Retries: 2 on extracts (5 then 10 min), 1 on dbt. The failure alert (a GitHub issue assigned to @fefelbrn) is wired but has not fired yet: it fires in 7.3 with the poison row, it fired in 7.3 ([#94](https://github.com/fefelbrn/de-M2-toes/issues/94), [#95](https://github.com/fefelbrn/de-M2-toes/issues/95)), so 7.1 is ✅. Evidence: [orchestration.md](orchestration.md#first-scheduled-run).
+**7.1 ✅** `orchestration/docker-compose.yml` runs our own Airflow 3.3.2 (UI on :8088); `orchestration/dags/toes_daily.py` runs `extract_orders` + `extract_order_items` (toes-ingestion) → `dbt_run` → `dbt_test` (toes-dbt), `@daily`. Each task gets its day from the run (`RUN_DATE={{ data_interval_start | ds }}`); the extractor copies shop day RUN_DATE − 39. First scheduled run, `scheduled__2026-11-04`, no manual step, all green: predicted 259 orders and 432 lines for shop day 2026-09-26 from PostgreSQL, got 259 and 432; dbt run PASS=13, dbt test PASS=70 WARN=1. Retries: 2 on extracts (5 then 10 min), 1 on dbt. The failure alert (a GitHub issue assigned to @fefelbrn) is wired but has not fired yet: it fires in 7.3 with the poison row, it fired in 7.3 ([#94](https://github.com/fefelbrn/de-m2-toes/issues/94), [#95](https://github.com/fefelbrn/de-m2-toes/issues/95)), so 7.1 is ✅. Evidence: [orchestration.md](orchestration.md#first-scheduled-run).
 
 What broke on the way: `platform=` is not an argument of DockerOperator 4.5.9 (DAG import error); naming the images by digest made every task try to pull, because DockerOperator looks local images up by a filter that never matches `name@sha256:…`, and this Airflow has no registry login (403), so the DAG names them by the commit tag `f56c098`, digest noted beside it; in Airflow 3, `@daily` starts the interval at the run's own date, so the 2026-11-04 run covers 2026-11-04, not 2026-11-03.
 

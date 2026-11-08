@@ -91,7 +91,7 @@ For changing the jobs, the dbt models, the DAG or the Terraform, on top of Docke
 | git, GitHub CLI (`gh`) | any recent | Branches, pull requests |
 
 ```bash
-git clone https://github.com/fefelbrn/de-M2-toes.git && cd de-M2-toes
+git clone https://github.com/fefelbrn/de-m2-toes.git && cd de-m2-toes
 gcloud auth login                                    # your account, for the CLI and docker push
 gcloud auth application-default login                # your account, for Python, dbt and Terraform
 gcloud auth configure-docker europe-west1-docker.pkg.dev

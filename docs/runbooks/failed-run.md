@@ -13,7 +13,7 @@ Shorthand used below: `af` = `docker compose exec airflow-scheduler airflow`.
 
 ## 1 · How do I know something is wrong?
 
-**The alert:** a GitHub issue in this repository, assigned to the person on call, and the email GitHub sends for it. Fired for real on 2026-11-04 ([#94](https://github.com/fefelbrn/de-M2-toes/issues/94), [#95](https://github.com/fefelbrn/de-M2-toes/issues/95)); it arrived both times, within a minute of the last failure.
+**The alert:** a GitHub issue in this repository, assigned to the person on call, and the email GitHub sends for it. Fired for real on 2026-11-04 ([#94](https://github.com/fefelbrn/de-m2-toes/issues/94), [#95](https://github.com/fefelbrn/de-m2-toes/issues/95)); it arrived both times, within a minute of the last failure.
 
 ```
 Pipeline failed: dbt_build, 2026-11-04
