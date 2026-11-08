@@ -5,6 +5,7 @@
 - **Status:** proposed | accepted | superseded by ADR-XXXX
 - **Date:** YYYY-MM-DD
 - **Author:**
+- **Co-authors:**
 - **Lesson:** L0X
 
 ## Context

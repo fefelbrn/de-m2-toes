@@ -1,5 +1,10 @@
 # Tout relancer après un `git pull`
 
+Testé le 2026-11-07 sur un clone vierge de `main` : installation, `dbt build`
+(`PASS=51 WARN=1`), `terraform plan` (*No changes*), Airflow démarré et `toes_daily`
+chargé sans erreur. Non refait ce jour-là : un run complet du DAG, qui demande le
+simulateur de la boutique (le dernier run vert date du 2026-11-04).
+
 Dans l'ordre. Chaque bloc dit ce qu'on doit voir ; si ce n'est pas le cas,
 arrêtez-vous là. Toutes les commandes partent de la racine du repo, sauf mention.
 
@@ -15,9 +20,17 @@ gcloud config set project data-engineering-i2
 gcloud auth configure-docker europe-west1-docker.pkg.dev
 cp .env.example .env                               # à remplir : voir ci-dessous
 cp orchestration/.env.example orchestration/.env   # à remplir aussi
-python3.13 -m venv .venv && source .venv/bin/activate
-pip install -r ingestion/requirements.txt -r transform/requirements.txt
+python3.13 -m venv .venv                           # dbt, et les scripts d'exercice (poison_row, erasure)
+.venv/bin/pip install -r transform/requirements.txt pyarrow==25.0.1
+python3.13 -m venv .venv-ingestion                 # seulement pour lancer l'ingestion hors Docker
+.venv-ingestion/bin/pip install -r ingestion/requirements.txt
 ```
+
+**Deux venvs, pas un** : `dbt-bigquery 1.12.1` exige `google-cloud-storage < 3.2`,
+l'ingestion épingle `3.17.1`. Installés ensemble, pip s'arrête sur
+`ResolutionImpossible` (constaté le 2026-11-07 sur un clone vierge). En
+production, chacun tourne dans sa propre image : le conflit n'existe que sur un
+portable.
 
 `.env` (racine) : `GCP_PROJECT_ID=data-engineering-i2`, `GCP_REGION=europe-west1`,
 `BUCKET=data-engineering-i2-toes-futcn`,
@@ -29,13 +42,14 @@ pip install -r ingestion/requirements.txt -r transform/requirements.txt
 et pour l'alerte un jeton GitHub (Issues en lecture et écriture, ce repo seulement).
 
 **Si le venv a été déplacé avec le dossier**, la commande `dbt` ne marche plus
-(chemin cassé) : appelez `python3 -m dbt.cli.main …` à la place de `dbt …`.
+(chemin cassé) : appelez `.venv/bin/python3 -m dbt.cli.main …` à la place de `dbt …`,
+ou recréez le venv.
 
 ## À chaque séance
 
 ```bash
 git switch dev && git pull
-source .venv/bin/activate
+source .venv/bin/activate               # le venv de dbt
 gcloud auth application-default login   # si BigQuery répond "Reauthentication is needed"
 ```
 
@@ -69,7 +83,7 @@ dbt build --profiles-dir .        # ou : python3 -m dbt.cli.main build --profile
 cd ..
 ```
 
-À voir : `Done. PASS=46 WARN=1 ERROR=0 … TOTAL=47`, en ~25 s. Le seul avertissement
+À voir : `Done. PASS=51 WARN=1 ERROR=0 … TOTAL=52`, en ~25 s (vérifié sur un clone vierge de `main`, 2026-11-07). Le seul avertissement
 (`ac7_no_unexplained_free_sale`) est connu et documenté.
 
 Le rapport du jour :
@@ -85,7 +99,7 @@ Les images doivent être sur la machine (Airflow n'a pas de connexion au registr
 
 ```bash
 docker pull europe-west1-docker.pkg.dev/data-engineering-i2/dataeng/toes-ingestion:f56c098
-docker pull europe-west1-docker.pkg.dev/data-engineering-i2/dataeng/toes-dbt:f56c098
+docker pull europe-west1-docker.pkg.dev/data-engineering-i2/dataeng/toes-dbt:15c0437
 cd orchestration
 docker compose up -d
 docker compose ps                 # airflow-apiserver, -scheduler, -dag-processor, airflow-db, docker-proxy : Up
@@ -121,10 +135,10 @@ supprimer le fichier `.tfplan`.
 **Le quality gate (ligne empoisonnée, étape 7.3)** :
 
 ```bash
-python3 orchestration/drills/poison_row.py add       # une ligne avec p_id NULL dans bronze
+python orchestration/drills/poison_row.py add        # une ligne avec p_id NULL dans bronze (venv de dbt activé)
 cd transform && dbt build --profiles-dir . 2>&1 | grep -E "FAIL|Done" ; cd ..
-# attendu : FAIL 2 row_checks_stg_order_items_…, ERROR=1 SKIP=18 : gold non reconstruit
-python3 orchestration/drills/poison_row.py remove    # NE PAS OUBLIER
+# attendu : FAIL 2 row_checks_stg_order_items_…, ERROR=1, int_order_lines et tout ce qui en dépend sautés : gold non reconstruit
+python orchestration/drills/poison_row.py remove     # NE PAS OUBLIER
 cd transform && dbt build --profiles-dir . | tail -1 ; cd ..   # retour au vert
 ```
 
@@ -145,7 +159,7 @@ Depuis nos comptes : accepté, parce que ce rôle est donné à tous les étudia
 **Retrouver une personne (étape 10.3, lecture seule)** :
 
 ```bash
-python3 scripts/erasure.py find <c_id>
+python scripts/erasure.py find <c_id>             # venv de dbt activé
 ```
 
 Ne lancez `erase` que pour une vraie demande, en suivant
@@ -160,4 +174,4 @@ WHERE l.key='dbt_invocation_id' AND creation_time > TIMESTAMP_SUB(CURRENT_TIMEST
 GROUP BY 1"
 ```
 
-Un build ≈ 47 jobs, ≈ 753 MiB facturés.
+Un build ≈ 52 jobs, ≈ 840 MiB facturés (2026-11-07, avec `fct_order_items` ; 753 MiB avant son ajout).

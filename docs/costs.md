@@ -193,10 +193,10 @@ row of step 7.3 (a line with a null `p_id`): `FAIL 2 row_checks_stg_order_items_
 failure now says `row_checks` on a model; the column is in the test's rows, not
 in its name.
 
-**Not yet in the scheduled pipeline.** Both builds ran from our machines. The
-DAG runs the image `toes-dbt:f56c098`, built before the change: the saving
-reaches the daily run once the image is rebuilt from this commit and the DAG
-points at the new tag.
+**In the scheduled pipeline since 2026-11-08.** Both builds above ran from our
+machines. Until 2026-11-08 the DAG ran `toes-dbt:f56c098`, built before the
+change; it now runs `toes-dbt:15c0437`, which has the grouped tests (and
+`fct_order_items`): one build in that image, `PASS=51 WARN=1 TOTAL=52`.
 
 ### B · drop the untuned copies in `toes_warehouse`
 

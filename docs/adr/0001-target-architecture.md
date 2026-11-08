@@ -2,7 +2,8 @@
 
 - **Status:** accepted
 - **Date:** 2026-10-20
-- **Author:** Féliz Luberne, Thomas Alaph, Ugo Zanchi, Nicolas Gilhodes, Côme Bonneviale
+- **Author:** Féliz Luberne
+- **Co-authors:** Thomas Alaph, Ugo Zanchi, Nicolas Gilhodes, Côme Bonneviale
 - **Lesson:** L01
 
 ## Context

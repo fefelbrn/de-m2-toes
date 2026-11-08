@@ -2,7 +2,8 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-07
-- **Author:** Féliz Luberne, Thomas Alaph
+- **Author:** Féliz Luberne
+- **Co-authors:** Thomas Alaph, Côme Bonneviale
 - **Lesson:** L10
 
 ## Context

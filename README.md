@@ -26,7 +26,7 @@ Around it: ingestion jobs (batch, clickstream, CDC), Docker images, an Airflow D
 | Féliz Luberne | [@fefelbrn](https://github.com/fefelbrn) |
 | Ugo Zanchi | [@ugozchi](https://github.com/ugozchi) |
 | Nicolas Gilhodes | [@ngilhodes-netizen](https://github.com/ngilhodes-netizen) |
-| Côme Bonneviale | |
+| Côme Bonneviale | [@comebonneviale07-web](https://github.com/comebonneviale07-web) |
 
 ## How we work
 
@@ -62,14 +62,14 @@ docker run --rm -v toes-gcloud:/root/.config/gcloud gcr.io/google.com/cloudsdkto
 
 # 4. Pull the image the DAG runs, by its tag, and run it: rebuilds silver and gold, runs every test.
 REG=europe-west1-docker.pkg.dev/data-engineering-i2/dataeng
-docker pull $REG/toes-dbt:f56c098
+docker pull $REG/toes-dbt:15c0437
 docker run --rm --platform linux/amd64 \
   -v ~/.config/toes/adc.json:/creds/adc.json:ro -e GOOGLE_APPLICATION_CREDENTIALS=/creds/adc.json \
-  $REG/toes-dbt:f56c098 build
+  $REG/toes-dbt:15c0437 build
 ```
 
 What you should see: the pull ends with
-`Digest: sha256:efb288d1fa9b55506a42abd2254209e02b81076badf770b704486d01dc433697`
+`Digest: sha256:725454335d5ddef02176a6def755e7d141060991e0aced9ce745d268fdcf1bcb`
 (the digest recorded at the push, [docs/reproduce.md](docs/reproduce.md)), and the
 run ends with `Done. PASS=… ERROR=0`. The ingestion image runs the same way
 (`toes-ingestion:f56c098`, see [ingestion/README.md](ingestion/README.md)); it also
@@ -96,9 +96,14 @@ gcloud auth login                                    # your account, for the CLI
 gcloud auth application-default login                # your account, for Python, dbt and Terraform
 gcloud auth configure-docker europe-west1-docker.pkg.dev
 cp .env.example .env                                 # then fill it in; never committed
-python3.13 -m venv .venv && source .venv/bin/activate
-pip install -r ingestion/requirements.txt -r transform/requirements.txt
+python3.13 -m venv .venv && .venv/bin/pip install -r transform/requirements.txt pyarrow==25.0.1   # dbt and the drill scripts
+python3.13 -m venv .venv-ingestion && .venv-ingestion/bin/pip install -r ingestion/requirements.txt   # ingestion outside Docker
 ```
+
+Two virtualenvs, not one: `dbt-bigquery 1.12.1` needs `google-cloud-storage < 3.2`
+and the ingestion pins `3.17.1`, so one `pip install` of both files stops on
+`ResolutionImpossible`. Each job runs in its own image, where the conflict does
+not exist.
 
 The jobs ship as Docker images, `toes-ingestion` and `toes-dbt`: how to rebuild
 them to the same digest is in [docs/reproduce.md](docs/reproduce.md). Running the
