@@ -65,3 +65,13 @@ source. Event streams follow the same rule with the event's date
 - **Awkward:** a question by order date cannot prune bronze, so it reads every row of a load. That is silver's job, partitioned by month (measured in lesson 4: 2.3x to 2.8x fewer bytes). Every column needs a cast in silver.
 - **Watch:** full daily exports copy whole tables each day, so storage grows by one export per load (51.6 MiB today). Lesson 3's incremental and change-log ingestion should land changes, not copies.
 - **What would force a rewrite:** loads frequent enough to make many tiny files per table (we measured the cost of 8,649 small objects), or a need to reprocess bronze by business date across many loads.
+
+## Update, 2026-11-07
+
+The line "`customer` and `payment_details` are not landed" was true for the
+step 2 export, and stopped being true in lesson 3: Airbyte lands both tables
+under `bronze/postgres/`, with `pwd`, `card_no` and `cvv` deselected, but with
+names, e-mail, phone, card expiry dates and billing addresses. We found it in
+lesson 10 while testing the erasure runbook. The decision above is unchanged;
+what bronze holds today is listed in
+[data-dictionary.md](../data-dictionary.md) and [governance.md](../governance.md#files-no-table-reads).
