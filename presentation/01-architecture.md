@@ -70,7 +70,7 @@ flowchart LR
 | Ingestion | Base : incrémental sur l'id (Airbyte et nos extracteurs). Clickstream : consommateur Kafka, au moins une fois, avec une file des rejets | [0003](../docs/adr/0003-ingestion-modes.md) |
 | BigQuery | À la demande, chaque requête plafonnée à 1 GiB | [0004](../docs/adr/0004-warehouse-pricing.md) |
 | dbt | Vues en staging, tables à partir des jointures, rien d'incrémental | [0005](../docs/adr/0005-materialisations.md) |
-| Images Docker | Taguées avec le commit (`f56c098`), empreinte notée à côté, dans le registre de la classe `dataeng` | 0006 (à écrire par Ugo) |
+| Images Docker | Taguées avec le commit (`toes-ingestion:f56c098`, `toes-dbt:15c0437`), empreinte notée à côté, dans le registre de la classe `dataeng` | [0006](../docs/adr/0006-image-tags.md) |
 | Airflow | Un DAG quotidien ; chaque tâche reçoit son jour (`RUN_DATE`), jamais l'horloge ; relancer un jour est sans danger | [0007](../docs/adr/0007-idempotency.md) |
 | Terraform | Le bucket, les datasets, les accès, la taxonomie, en code ; state dans un bucket versionné | [0008](../docs/adr/0008-remote-state.md) |
 | Coûts | Labels `team`, `environment`, `layer`, `managed_by` sur chaque ressource | [0009](../docs/adr/0009-cost-attribution.md) |
@@ -107,4 +107,4 @@ flowchart LR
 - Airflow tourne **sur un portable** : pas de run quand le portable est éteint.
 - Les jobs tournent avec **les comptes Google de chacun** : on ne peut pas créer de compte de service.
 - Tout le monde dans la classe est **éditeur du projet** : nos accès nommés et nos tags existent, mais les rôles du projet passent au-dessus (`docs/governance.md`, écarts).
-- L'image `toes-dbt:f56c098` du DAG contient **les anciens tests** : le gain de la 9.2 ne s'applique qu'en local tant qu'elle n'est pas reconstruite.
+- Le DAG ne lance une amélioration de dbt qu'après une **reconstruction de l'image** et un changement de tag : c'est ce qu'on a fait le 2026-11-08 (`toes-dbt:15c0437`, avec les tests regroupés de la 9.2 et `fct_order_items`).

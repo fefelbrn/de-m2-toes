@@ -25,9 +25,9 @@ et dans le repo, contre les 11 consignes (détail livrable par livrable : [step.
 | 11 | Le repo s'appelle `de-M2-toes` | 1.2 : nom en minuscules ; mais la même consigne interdit de renommer après l'envoi au prof | Renommer en `de-m2-toes` **avant** le mail du point 2, jamais après (Settings → General ; GitHub redirige l'ancienne adresse) |
 | 12 | Côme n'a pas son pseudo GitHub dans le README | 1.3 | Sa PR à lui, relue par un autre : ça règle aussi le point 3 pour lui |
 | 13 | ADR-0002 dit encore que `customer` et `payment_details` ne sont « pas déposés » (Airbyte les a déposés). Le dictionnaire de données est **corrigé** (2026-11-07) | 10 | Ne pas réécrire l'ADR (un ADR ne se réécrit pas) : le dire à l'oral, ou un ADR qui le remplace sur ce point |
-| 13 bis | ~~`fct_order_items` manquant~~ **ajouté** le 2026-11-07 (gold, une ligne par ligne de commande, testé, 209 112 lignes = total de `fct_daily_demand`) | 5.4 | À commiter ; l'image `toes-dbt` du DAG ne l'a pas encore (point 14) |
+| 13 bis | ~~`fct_order_items` manquant~~ **ajouté** le 2026-11-07 (gold, une ligne par ligne de commande, testé, 209 112 lignes = total de `fct_daily_demand`) | 5.4 | Fait : sur `main`, et dans l'image du DAG `toes-dbt:15c0437` (point 14) |
 | 13 ter | Les emplacements diffèrent de la consigne : `models/gold/` au lieu de `models/marts/`, `staging/_sources.yml` au lieu de `models/sources.yml`, `docs/model/acceptance-criteria.md` et `docs/model/lineage.md` au lieu de `docs/` | 5 | Une ligne dans le README qui donne ces chemins, pour que le correcteur les trouve |
-| 14 | L'image `toes-dbt` du DAG (`f56c098`) n'a pas les tests regroupés de la 9.2 | 9.2 : l'optimisation dans le pipeline | `scripts/build_image.sh`, push du nouveau tag, mise à jour du tag dans `orchestration/dags/toes_daily.py` |
+| 14 | ~~L'image `toes-dbt` du DAG (`f56c098`) n'a pas les tests regroupés de la 9.2~~ **reconstruite** le 2026-11-08 : `toes-dbt:15c0437`, testée (`PASS=51 WARN=1`), le DAG pointe dessus | 9.2 : l'optimisation dans le pipeline | Fait. Reste : un run du DAG vert sur ce tag |
 
 ## 🟡 Reliquats des étapes 1 à 7 (relecture finale prévue)
 

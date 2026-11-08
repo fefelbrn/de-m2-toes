@@ -129,3 +129,13 @@ its extract for that day (ADR-0007).
     tag alongside the SHA, so they can tell a breaking change from a fix.
   - **Builds moving to CI**: the tag stays the commit, but CI pushes and the five
     of us lose push rights.
+
+## Update, 2026-11-08
+
+A fourth build, for `toes-dbt` only: `15c0437`, the commit that added
+`fct_order_items`, which also carries step 9.2's grouped tests
+(`sha256:72545433…`). One `dbt build` in it gave `PASS=51 WARN=1 TOTAL=52`, and
+the DAG now names it. `toes-ingestion` did not change and stays on `f56c098`. The
+decision is unchanged; by its retention rule, once the DAG has run green for a
+week on `15c0437`, `toes-dbt` keeps `15c0437` and `f56c098` (the rollback
+target), and `769b4d9` joins `e0f52c1` among the tags to delete.
