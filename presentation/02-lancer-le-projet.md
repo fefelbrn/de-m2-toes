@@ -13,7 +13,7 @@ arrêtez-vous là. Toutes les commandes partent de la racine du repo, sauf menti
 Outils : Docker Desktop, `gcloud`, Python 3.13, `git`, `gh`, Terraform 1.17.
 
 ```bash
-git clone https://github.com/fefelbrn/de-M2-toes.git && cd de-M2-toes
+git clone https://github.com/fefelbrn/de-m2-toes.git && cd de-m2-toes
 gcloud auth login                                  # votre compte de l'école
 gcloud auth application-default login              # le même, pour Python, dbt et Terraform
 gcloud config set project data-engineering-i2

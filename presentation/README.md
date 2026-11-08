@@ -1,6 +1,6 @@
 # Dossier de préparation de la soutenance
 
-Tout ce qu'il faut pour présenter, faire tourner et défendre le projet `de-M2-toes`
+Tout ce qu'il faut pour présenter, faire tourner et défendre le projet `de-m2-toes`
 le jour de la session 12. Écrit le 2026-11-07, à partir du repo, des issues GitHub,
 de `docs/progress.md` et des 11 consignes du prof, vérifiées livrable par livrable.
 

@@ -6,7 +6,7 @@ set -euo pipefail
 
 FILE="docs/roadmap.md"
 APPLY="${1:-}"
-REPO="fefelbrn/de-M2-toes"
+REPO="fefelbrn/de-m2-toes"
 OWNER="${REPO%%/*}"  # "@me" is refused by `gh project link`
 TITLE="Albert's Marketplace platform"
 ALWAYS="fefelbrn"  # assigned to every issue, on top of the Who column

@@ -36,9 +36,9 @@ envoyée · chaque membre a poussé un commit · flux complets · ADR-0001 avec
 options, critères, conséquences · schéma et garanties des couches · grain en une
 phrase · au moins une PR relue.
 
-⚠️ **Prof : invitation toujours en attente. Mail non envoyé. Nom avec majuscules
-(`de-M2-toes`).** Attention, la consigne dit aussi de ne pas renommer le repo
-après l'envoi : si on renomme, c'est **avant** le mail.
+⚠️ **Prof : invitation toujours en attente. Mail non envoyé. Nom en minuscules
+(`de-m2-toes`) depuis le 2026-11-08.** La consigne interdit de renommer le repo
+après l'envoi : le nom est désormais figé.
 
 ---
 
