@@ -41,7 +41,8 @@ models:
       +schema: silver
       # A table, not a view: dim_date and the fact both read it, and the twin search is the costly part.
       +materialized: table
-    gold:
+    # Folder named marts/ as in the brief; the dataset stays toes_gold.
+    marts:
       +labels:
         owner: feliz-luberne
         owner_since: "2026-11-02"

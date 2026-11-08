@@ -6,7 +6,7 @@ The dbt project `toes` turns bronze into silver (step 5.1) and gold (step 5.2). 
 |---|---|---|---|
 | Sources | `toes_bronze` | external tables from [warehouse/01_bronze_external.sql](../warehouse/01_bronze_external.sql) | (not built by dbt) |
 | Silver | `toes_silver` | `models/staging/stg_*`, one per source; `seeds/categories`; `models/intermediate/int_order_lines` | views; the seed and `int_order_lines` as tables |
-| Gold | `toes_gold` | `models/gold/`: `fct_daily_demand`, `dim_product`, `dim_country`, `dim_date` | tables |
+| Gold | `toes_gold` | `models/marts/`: `fct_order_items`, `fct_daily_demand`, `dim_product`, `dim_country`, `dim_date` | tables |
 
 ## Run it
 
@@ -32,7 +32,7 @@ A folder's `+labels` replace the project's instead of merging with them, so each
 
 ## Sources and freshness
 
-Eight sources, `models/staging/_sources.yml`:
+Eight sources, `models/sources.yml`:
 
 | Source | Fresh by | Warn after | Error after | Why these limits |
 |---|---|---|---|---|

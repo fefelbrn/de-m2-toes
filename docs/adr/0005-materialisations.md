@@ -58,7 +58,7 @@ Each model can be a **view** (only the SQL is stored; every read reruns it), a *
 ## Consequences
 
 - **Easier:** a gold read costs what it reads (180 KB for a month of demand); a rule change is one model and one full rebuild; nothing to back-fill by hand.
-- **Harder:** gold is a snapshot. Between builds, staging views show newer data than gold; until step 7 schedules `dbt build`, gold is as old as the last person who ran it. Tests run after a table is built, so a broken model is visible until it is fixed ([acceptance-criteria.md](../model/acceptance-criteria.md), "Seen to fail"); the quality gate of step 7.3 will publish only tested tables.
+- **Harder:** gold is a snapshot. Between builds, staging views show newer data than gold; until step 7 schedules `dbt build`, gold is as old as the last person who ran it. Tests run after a table is built, so a broken model is visible until it is fixed ([acceptance-criteria.md](../acceptance-criteria.md), "Seen to fail"); the quality gate of step 7.3 will publish only tested tables.
 - **Watch, and the figure that would change the decision:**
   - **`int_order_lines` build above 1 minute or 10 GB processed** (129 MB today): make it incremental on `order_id`, the copy rule reading only new ids and their originals.
   - **Staging view read above 100 MB** (1.8 MB today): bronze has grown; make that staging model a table, or partition the external table.
