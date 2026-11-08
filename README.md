@@ -110,10 +110,10 @@ them to the same digest is in [docs/reproduce.md](docs/reproduce.md). Running th
 whole platform (the shop simulator, Airflow, Terraform) is in
 [presentation/02-lancer-le-projet.md](presentation/02-lancer-le-projet.md).
 
-Where the brief's paths differ from ours: gold models are in
-`transform/models/gold/` (not `marts/`), sources in
-`transform/models/staging/_sources.yml`, acceptance criteria and lineage in
-`docs/model/`.
+Step 5 lives where the brief puts it: sources in `transform/models/sources.yml`,
+gold models in `transform/models/marts/` (built into the `toes_gold` dataset),
+[docs/acceptance-criteria.md](docs/acceptance-criteria.md) and
+[docs/lineage.md](docs/lineage.md).
 
 ## Layout
 

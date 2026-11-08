@@ -2,7 +2,7 @@
 
 Issue 5.3 (#53). Which table is built from which, as dbt sees it on 2026-11-02. The live graph: `cd transform && dbt docs generate --profiles-dir . && dbt docs serve --profiles-dir .`, then the button at the bottom right of any page.
 
-![dbt docs lineage graph, every node selected](img/lineage-dbt-docs.png)
+![dbt docs lineage graph, every node selected](model/img/lineage-dbt-docs.png)
 
 The same graph, readable on GitHub:
 

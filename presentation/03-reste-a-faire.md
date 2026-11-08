@@ -26,7 +26,7 @@ et dans le repo, contre les 11 consignes (détail livrable par livrable : [step.
 | 12 | ~~Côme n'a pas son pseudo GitHub dans le README~~ **ajouté** (`@comebonneviale07-web`) | 1.3 | Fait |
 | 13 | ~~ADR-0002 dit encore que `customer` et `payment_details` ne sont « pas déposés » (Airbyte les a déposés)~~ **note datée ajoutée en bas de l'ADR**, le texte d'origine reste. Le dictionnaire de données est **corrigé** (2026-11-07) | 10 | Fait. À l'oral : c'est un exemple de « ce qui a mal tourné », trouvé par nous |
 | 13 bis | ~~`fct_order_items` manquant~~ **ajouté** le 2026-11-07 (gold, une ligne par ligne de commande, testé, 209 112 lignes = total de `fct_daily_demand`) | 5.4 | Fait : sur `main`, et dans l'image du DAG `toes-dbt:15c0437` (point 14) |
-| 13 ter | Les emplacements diffèrent de la consigne : `models/gold/` au lieu de `models/marts/`, `staging/_sources.yml` au lieu de `models/sources.yml`, `docs/model/acceptance-criteria.md` et `docs/model/lineage.md` au lieu de `docs/` | 5 | Fait : le README donne ces chemins (« Where the brief's paths differ from ours ») |
+| 13 ter | ~~Les emplacements diffèrent de la consigne~~ **déplacés** le 2026-11-08 : `transform/models/marts/`, `transform/models/sources.yml`, `docs/acceptance-criteria.md`, `docs/lineage.md` (le dataset reste `toes_gold`) | 5 | Fait |
 | 14 | ~~L'image `toes-dbt` du DAG (`f56c098`) n'a pas les tests regroupés de la 9.2~~ **reconstruite** le 2026-11-08 : `toes-dbt:15c0437`, testée (`PASS=51 WARN=1`), le DAG pointe dessus | 9.2 : l'optimisation dans le pipeline | Fait. Reste : un run du DAG vert sur ce tag |
 
 ## 🟡 Reliquats des étapes 1 à 7 (relecture finale prévue)
