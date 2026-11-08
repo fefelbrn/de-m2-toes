@@ -8,22 +8,22 @@ one decision they did not choose.
 ## Who claims which decision
 
 The rule: at least two each, and nobody claims one they wrote alone. Every ADR
-has at least two authors (the `Author` line of each), so no claim below is of a
+has three authors or more (the `Author` and `Co-authors` lines of each), so no claim below is of a
 decision its claimer wrote alone. *Each member confirms by a commit that adds
 their name to the `Claimed by` line of their two ADRs.*
 
 | ADR | Decision | Written by | Claimed by |
 |---|---|---|---|
 | [0001](adr/0001-target-architecture.md) | Two tiers: files in Cloud Storage, modelled layers in BigQuery | the five of us | Féliz |
-| [0002](adr/0002-bronze-layout.md) | Bronze as zstd Parquet, all strings, by ingest date | Féliz, Ugo | Thomas |
+| [0002](adr/0002-bronze-layout.md) | Bronze as zstd Parquet, all strings, by ingest date | Féliz, Ugo, Thomas | Thomas |
 | [0003](adr/0003-ingestion-modes.md) | Id cursor for the database, Kafka consumer for the clickstream, at least once | Féliz, Nicolas, Ugo | Ugo |
 | [0004](adr/0004-warehouse-pricing.md) | On-demand pricing, capped per query | Féliz, Côme, Nicolas | Nicolas |
 | [0005](adr/0005-materialisations.md) | Views in staging, tables from the joins up, nothing incremental | Féliz, Côme, Thomas | Côme |
-| [0006](adr/0006-image-tags.md) | Images tagged with the commit, the class registry, keep the running tag and the one before | Ugo, Féliz | Féliz |
-| [0007](adr/0007-idempotency.md) | Reruns replace, never append | Féliz, Ugo | Thomas |
+| [0006](adr/0006-image-tags.md) | Images tagged with the commit, the class registry, keep the running tag and the one before | Ugo, Féliz, Thomas | Féliz |
+| [0007](adr/0007-idempotency.md) | Reruns replace, never append | Féliz, Ugo, Thomas | Thomas |
 | [0008](adr/0008-remote-state.md) | Terraform state in our own versioned bucket | Féliz, Côme, Nicolas | Ugo |
 | [0009](adr/0009-cost-attribution.md) | Spend attributed by labels set through Terraform | Féliz, Nicolas, Côme | Nicolas |
-| [0010](adr/0010-data-classification.md) | Access by column class, policy tags, gold free of personal columns | Féliz, Thomas | Côme |
+| [0010](adr/0010-data-classification.md) | Access by column class, policy tags, gold free of personal columns | Féliz, Thomas, Côme | Côme |
 
 ## The three answers, per decision
 

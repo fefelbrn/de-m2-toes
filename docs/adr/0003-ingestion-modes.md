@@ -2,7 +2,8 @@
 
 - **Status:** accepted
 - **Date:** 2026-10-30
-- **Author:** Féliz Luberne, Nicolas Gilhodes, Ugo Zanchi
+- **Author:** Féliz Luberne
+- **Co-authors:** Nicolas Gilhodes, Ugo Zanchi
 - **Lesson:** L03
 
 ## Context
