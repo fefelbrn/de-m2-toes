@@ -71,7 +71,7 @@ as the last build, and every build rebuilds everything. *Changes our mind:*
 incremental on `order_id`, and define what "new" means for an order whose copy
 arrives later.
 
-**0006 · Image tags.** Tag = the git commit (`f56c098`), digest recorded beside
+**0006 · Image tags.** Tag = the git commit (`15c0437` for dbt), digest recorded beside
 it, instead of `latest`, a date or a semantic version; images in the class
 registry `dataeng`, instead of Docker Hub or a registry of our own (denied).
 Rollback: pull the previous tag, check its digest, revert the DAG line, clear the day. *Costs:* we can
@@ -153,7 +153,7 @@ Link in [README.md](../README.md) (unlisted, not private).
 | 6:00–6:30 | Féliz | What we would do with another month | BigLake bronze, dbt job labels, a registry of our own |
 
 **Before recording:** Airflow up, the images `toes-ingestion:f56c098` and
-`toes-dbt:f56c098` on the laptop, `gcloud auth application-default login` fresh,
+`toes-dbt:15c0437` on the laptop, `gcloud auth application-default login` fresh,
 the extractor's shop day noted (run day − 39) so the new rows can be shown.
 
 ## The pitch (10 minutes, rehearsed once against a clock)

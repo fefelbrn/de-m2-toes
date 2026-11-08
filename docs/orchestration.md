@@ -8,7 +8,7 @@ extract_orders ──────┐
 extract_order_items ─┘
 ```
 
-Every task starts one of our step-6 images (`toes-ingestion`, `toes-dbt`, tag `f56c098`) and learns which day it covers from the run, never from the clock: `RUN_DATE={{ data_interval_start | ds }}`. In Airflow 3, `@daily` starts the interval at the run's own date, so the run of 2026-11-04 has `RUN_DATE=2026-11-04`.
+Every task starts one of our step-6 images (`toes-ingestion:f56c098`, `toes-dbt:15c0437` since 2026-11-08) and learns which day it covers from the run, never from the clock: `RUN_DATE={{ data_interval_start | ds }}`. In Airflow 3, `@daily` starts the interval at the run's own date, so the run of 2026-11-04 has `RUN_DATE=2026-11-04`.
 
 **The shop's clock runs behind ours.** The source generator dates its orders 39 days in the past (measured on 2026-11-03), so the extractor copies shop day `RUN_DATE − SOURCE_LAG_DAYS` (39): the run of 2026-11-04 copies the orders of 2026-09-26.
 

@@ -62,14 +62,14 @@ docker run --rm -v toes-gcloud:/root/.config/gcloud gcr.io/google.com/cloudsdkto
 
 # 4. Pull the image the DAG runs, by its tag, and run it: rebuilds silver and gold, runs every test.
 REG=europe-west1-docker.pkg.dev/data-engineering-i2/dataeng
-docker pull $REG/toes-dbt:f56c098
+docker pull $REG/toes-dbt:15c0437
 docker run --rm --platform linux/amd64 \
   -v ~/.config/toes/adc.json:/creds/adc.json:ro -e GOOGLE_APPLICATION_CREDENTIALS=/creds/adc.json \
-  $REG/toes-dbt:f56c098 build
+  $REG/toes-dbt:15c0437 build
 ```
 
 What you should see: the pull ends with
-`Digest: sha256:efb288d1fa9b55506a42abd2254209e02b81076badf770b704486d01dc433697`
+`Digest: sha256:725454335d5ddef02176a6def755e7d141060991e0aced9ce745d268fdcf1bcb`
 (the digest recorded at the push, [docs/reproduce.md](docs/reproduce.md)), and the
 run ends with `Done. PASS=… ERROR=0`. The ingestion image runs the same way
 (`toes-ingestion:f56c098`, see [ingestion/README.md](ingestion/README.md)); it also

@@ -11,7 +11,8 @@ Registry `europe-west1-docker.pkg.dev/data-engineering-i2/dataeng`, shared by th
 | `toes-ingestion` | `769b4d9` | `sha256:0dbb9d62db53e928cb194df20ae50815294e1cf5ee80df5a288a96a65b175089` | 118 MB | `extract_orders.py` (default), `consume_clickstream.py` ([ingestion/README.md](../ingestion/README.md)) |
 | `toes-dbt` | `769b4d9` | `sha256:8c5b67c1dc8829ea3ffed41cf45c001640f00e94e7436e64d79d398d61acb047` | 283 MB | `dbt build` (default) or any dbt command ([transform/README.md](../transform/README.md)) |
 | `toes-ingestion` | `f56c098` | `sha256:0715ca4d3df01f47719b3cdc9267e85e671dccf8358fd60df8f664f27533cd8a` | 112 MB | what the DAG runs since step 7.1: `extract_day.py` |
-| `toes-dbt` | `f56c098` | `sha256:efb288d1fa9b55506a42abd2254209e02b81076badf770b704486d01dc433697` | 233 MB | what the DAG runs since step 7.1: `dbt build` |
+| `toes-dbt` | `f56c098` | `sha256:efb288d1fa9b55506a42abd2254209e02b81076badf770b704486d01dc433697` | 233 MB | what the DAG ran from step 7.1 to 2026-11-08: `dbt build` |
+| `toes-dbt` | `15c0437` | `sha256:725454335d5ddef02176a6def755e7d141060991e0aced9ce745d268fdcf1bcb` | 233 MB | what the DAG runs since 2026-11-08: `dbt build`, with the grouped tests of step 9.2 and `fct_order_items` |
 
 The tag is the last commit that changed what goes into the image (the folder, without its README). A digest names one image and can never point at another; a tag can be moved. A job that must run exactly this image pulls it by digest: `docker pull <registry>/toes-dbt@sha256:8c5b…`.
 

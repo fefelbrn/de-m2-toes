@@ -20,7 +20,7 @@ REGISTRY = "europe-west1-docker.pkg.dev/data-engineering-i2/dataeng"
 # DockerOperator 4.5.9 looks images up by a reference filter that never matches name@sha256, so it
 # would pull every run, and this Airflow has no registry login (docs/orchestration.md).
 INGESTION_IMAGE = f"{REGISTRY}/toes-ingestion:f56c098"  # sha256:0715ca4d3df01f47719b3cdc9267e85e671dccf8358fd60df8f664f27533cd8a
-DBT_IMAGE = f"{REGISTRY}/toes-dbt:f56c098"  # sha256:efb288d1fa9b55506a42abd2254209e02b81076badf770b704486d01dc433697
+DBT_IMAGE = f"{REGISTRY}/toes-dbt:15c0437"  # sha256:725454335d5ddef02176a6def755e7d141060991e0aced9ce745d268fdcf1bcb
 
 # The member's own Google login, read-only in each job; no key file anywhere.
 GOOGLE_LOGIN = Mount(

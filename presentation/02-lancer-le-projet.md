@@ -99,7 +99,7 @@ Les images doivent être sur la machine (Airflow n'a pas de connexion au registr
 
 ```bash
 docker pull europe-west1-docker.pkg.dev/data-engineering-i2/dataeng/toes-ingestion:f56c098
-docker pull europe-west1-docker.pkg.dev/data-engineering-i2/dataeng/toes-dbt:f56c098
+docker pull europe-west1-docker.pkg.dev/data-engineering-i2/dataeng/toes-dbt:15c0437
 cd orchestration
 docker compose up -d
 docker compose ps                 # airflow-apiserver, -scheduler, -dag-processor, airflow-db, docker-proxy : Up
