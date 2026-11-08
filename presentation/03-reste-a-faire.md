@@ -37,7 +37,7 @@ et dans le repo, contre les 11 consignes (détail livrable par livrable : [step.
 | 16 | ~~`.dockerignore` à la racine~~ **ajouté** | 6.1–6.2 |
 | 17 | README : installation « Docker et rien d'autre » **écrite** ; reste à la faire tester par quelqu'un d'un autre groupe | 6.2 |
 | 18 | 6.3 toujours 🟡 : la suppression d'image n'a jamais pu être faite (`tags.delete` refusé) ; demande au prof non envoyée | 6.3 |
-| 19 | Le venv cassé par le déplacement du dossier : le noter dans le runbook | 7.4 |
+| 19 | ~~Le venv cassé par le déplacement du dossier~~ **noté** dans `docs/runbooks/failed-run.md` (« Also seen, less often ») | 7.4 |
 
 ## 🟢 Fait (pour mémoire, avec la preuve)
 

@@ -68,7 +68,7 @@ From our own first week of runs, most likely first.
 ### B · The image or the DAG file
 
 - **Symptom:** the task fails before its own output starts. `403 Client Error … images/create … Unauthenticated request`: Airflow tried to download the image and has no registry login. `Invalid arguments were passed to DockerOperator`, or the DAG missing from the UI: the DAG file does not load.
-- **Why:** the DAG names the images by the commit tag (`toes-ingestion:f56c098`, `toes-dbt:f56c098`), and they must already be on this machine. On 2026-11-04 both broke once: an argument our DockerOperator version does not have (`platform=`), and a digest name that DockerOperator cannot find locally, so it tried to pull.
+- **Why:** the DAG names the images by the commit tag (`toes-ingestion:f56c098`, `toes-dbt:15c0437`), and they must already be on this machine. On 2026-11-04 both broke once: an argument our DockerOperator version does not have (`platform=`), and a digest name that DockerOperator cannot find locally, so it tried to pull.
 - **Fix:** `af dags list-import-errors` names the line of a DAG file that does not load. For a missing image, a member with registry rights pulls it by hand (`gcloud auth configure-docker europe-west1-docker.pkg.dev`, then `docker pull <image>:<tag>`), or rebuilds it (`scripts/build_image.sh`, see [reproduce.md](../reproduce.md)). Never change the tag in the DAG to one that was not built from a commit.
 
 ### C · A test caught bad data
@@ -81,6 +81,7 @@ From our own first week of runs, most likely first.
 
 - **A task killed in the middle, then restarted at once.** The scheduler log says `Reset the following 1 orphaned TaskInstances`: the laptop was too loaded (another Airflow, Airbyte and the `amd64` images all running) and the scheduler lost its own heartbeat. Stop what does not need to run (`docker ps`), then rerun.
 - **`Database Error in seed categories` on several runs at once.** Two builds ran together, during a back-fill. Rerun them one at a time.
+- **`dbt: command not found`, or `bad interpreter: No such file or directory`, on a manual rerun.** Only for what we run outside Airflow: `dbt build` by hand, `poison_row.py`, `erasure.py`. A virtualenv writes its own absolute path into every script in `bin/`, so it breaks when the repository folder is moved or renamed, and a fresh clone has none. Airflow is not affected: its tasks run in images. Do not fix the paths: delete it and recreate both, as in [02-lancer-le-projet.md](../../presentation/02-lancer-le-projet.md) (`rm -rf .venv .venv-ingestion`, then the two `python3.13 -m venv` lines).
 - **A retry that takes forever.** The task is `up_for_retry`, not failed. The wait doubles with each attempt and counts manual clears: on 2026-11-04 one retry waited 18 minutes. Airflow says when it will run: `af tasks failed-deps toes_daily <task> <run_id>`. Wait, or clear it to run now.
 
 ## 4 · Is it safe to just rerun it?
