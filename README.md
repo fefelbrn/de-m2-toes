@@ -26,7 +26,7 @@ Around it: ingestion jobs (batch, clickstream, CDC), Docker images, an Airflow D
 | Féliz Luberne | [@fefelbrn](https://github.com/fefelbrn) |
 | Ugo Zanchi | [@ugozchi](https://github.com/ugozchi) |
 | Nicolas Gilhodes | [@ngilhodes-netizen](https://github.com/ngilhodes-netizen) |
-| Côme Bonneviale | |
+| Côme Bonneviale | [@comebonneviale07-web](https://github.com/comebonneviale07-web) |
 
 ## How we work
 
